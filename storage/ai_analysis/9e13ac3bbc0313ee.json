@@ -1,0 +1,26 @@
+[
+  {
+    "check_id": "UNI-03",
+    "verdict": "CANNOT_VERIFY",
+    "reason_hi": "केस टेक्स्ट में अभियोग पत्र का कोई उल्लेख नहीं है, इसलिए समय सीमा का सत्यापन संभव नहीं है।",
+    "evidence_snippet": null
+  },
+  {
+    "check_id": "UNI-05",
+    "verdict": "CANNOT_VERIFY",
+    "reason_hi": "केस टेक्स्ट में आरोपी या साक्ष्य का कोई उल्लेख नहीं है, जिससे IO अभिमत का सत्यापन असंभव है।",
+    "evidence_snippet": null
+  },
+  {
+    "check_id": "UNI-07",
+    "verdict": "CANNOT_VERIFY",
+    "reason_hi": "केस टेक्स्ट में प्रदर्श या सूची का कोई उल्लेख नहीं है, अतः प्रदर्श सूची की पूर्णता सत्यापित नहीं की जा सकती।",
+    "evidence_snippet": null
+  },
+  {
+    "check_id": "UNI-08",
+    "verdict": "CANNOT_VERIFY",
+    "reason_hi": "केस टेक्स्ट में साक्षी और प्रदर्श का कोई उल्लेख नहीं है, जिससे उनके बीच लिंक का सत्यापन संभव नहीं है।",
+    "evidence_snippet": null
+  }
+]

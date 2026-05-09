@@ -1,0 +1,883 @@
+{
+  "version": "1.0",
+  "total_checks": 42,
+  "groups": {
+    "A": "Universal",
+    "B": "Scene of Crime",
+    "C": "Arrest & Seizure",
+    "D": "Evidence",
+    "E": "Witnesses",
+    "F": "Sexual Offences",
+    "G": "Cyber Crime",
+    "H": "Children & Minor"
+  },
+  "checks": [
+
+    {
+      "check_id": "UNI-01",
+      "sop_number": 1,
+      "group": "A",
+      "phase": "both",
+      "title_hi": "पर्यवेक्षण अधिकारी",
+      "title_en": "Supervision Officer Assigned",
+      "severity": "major",
+      "section_target": ["general"],
+      "keywords_required": [
+        ["पर्यवेक्षण", "supervision", "निगरानी", "देखरेख", "supervising", "पर्यवेक्षक"]
+      ],
+      "keywords_negative": [],
+      "always_ai": false,
+      "suggestion_hi": "पर्यवेक्षण अधिकारी का नाम और पद चालान में स्पष्ट रूप से अंकित करें।"
+    },
+
+    {
+      "check_id": "UNI-02",
+      "sop_number": 8,
+      "group": "A",
+      "phase": "both",
+      "title_hi": "FIR मजिस्ट्रेट को 24 घंटे में",
+      "title_en": "FIR Sent to Magistrate Within 24 Hours",
+      "severity": "major",
+      "section_target": ["general", "fir"],
+      "keywords_required": [
+        ["मजिस्ट्रेट", "magistrate", "न्यायालय", "court", "जे.एम.", "JM", "judicial magistrate"]
+      ],
+      "keywords_negative": ["भेजा नहीं", "नहीं भेजा", "विलंब से"],
+      "always_ai": false,
+      "suggestion_hi": "FIR प्रेषण तिथि और न्यायालय रसीद संख्या चालान में जोड़ें।"
+    },
+
+    {
+      "check_id": "UNI-03",
+      "sop_number": 10,
+      "group": "A",
+      "phase": "chargesheet",
+      "title_hi": "अभियोग पत्र समय सीमा में",
+      "title_en": "Chargesheet Filed Within Statutory Limit",
+      "severity": "critical",
+      "section_target": ["general"],
+      "keywords_required": [
+        ["अभियोग पत्र", "chargesheet", "चालान", "आरोप पत्र"]
+      ],
+      "keywords_negative": ["विलंब", "समय सीमा पार", "देरी से दाखिल"],
+      "always_ai": false,
+      "suggestion_hi": "गिरफ्तारी और चालान तिथि का अंतर 60/90 दिन से कम रखें।"
+    },
+
+    {
+      "check_id": "UNI-04",
+      "sop_number": 9,
+      "group": "A",
+      "phase": "both",
+      "title_hi": "जप्त संपत्ति निराकरण",
+      "title_en": "Seized Property Disposal Recorded",
+      "severity": "major",
+      "section_target": ["seizure"],
+      "keywords_required": [
+        ["जप्त", "जप्ती", "seized", "बरामद", "जब्त"],
+        ["संपत्ति", "property", "माल", "सामान", "वस्तु"]
+      ],
+      "keywords_negative": ["जप्त नहीं", "बरामद नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "जप्त संपत्ति का निराकरण विवरण मालखाना रजिस्टर सहित चालान में संलग्न करें।"
+    },
+
+    {
+      "check_id": "UNI-05",
+      "sop_number": 1,
+      "group": "A",
+      "phase": "chargesheet",
+      "title_hi": "प्रत्येक आरोपी — IO अभिमत",
+      "title_en": "IO Opinion Per Accused",
+      "severity": "critical",
+      "section_target": ["general", "arrest"],
+      "keywords_required": [
+        ["आरोपी", "accused", "अभियुक्त"],
+        ["साक्ष्य", "evidence", "विरुद्ध", "against", "अभिमत", "opinion", "राय"]
+      ],
+      "keywords_negative": ["अभिमत नहीं", "कोई राय नहीं"],
+      "always_ai": true,
+      "suggestion_hi": "प्रत्येक आरोपी के विरुद्ध पृथक साक्ष्य विश्लेषण अनुभाग जोड़ें।"
+    },
+
+    {
+      "check_id": "UNI-06",
+      "sop_number": 1,
+      "group": "A",
+      "phase": "both",
+      "title_hi": "केस डायरी पर अभिमत",
+      "title_en": "Opinion on Case Diary",
+      "severity": "major",
+      "section_target": ["general"],
+      "keywords_required": [
+        ["केस डायरी", "case diary", "रोजनामचा", "rojnamcha", "विवेचना डायरी"]
+      ],
+      "keywords_negative": ["डायरी नहीं", "रोजनामचा नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "केस डायरी पर पर्यवेक्षण अधिकारी का अभिमत अनिवार्य रूप से अंकित करें।"
+    },
+
+    {
+      "check_id": "UNI-07",
+      "sop_number": 11,
+      "group": "A",
+      "phase": "chargesheet",
+      "title_hi": "प्रदर्श सूची पूर्ण",
+      "title_en": "Complete Exhibit List",
+      "severity": "critical",
+      "section_target": ["evidence", "general"],
+      "keywords_required": [
+        ["प्रदर्श", "exhibit", "P.I.", "प्रदर्शनी"],
+        ["सूची", "list", "विवरण", "index"]
+      ],
+      "keywords_negative": ["प्रदर्श नहीं", "सूची अपूर्ण"],
+      "always_ai": false,
+      "suggestion_hi": "प्रदर्श सूची P.I.01 से P.I.N पूर्ण और क्रमबद्ध संलग्न करें।"
+    },
+
+    {
+      "check_id": "UNI-08",
+      "sop_number": 11,
+      "group": "A",
+      "phase": "chargesheet",
+      "title_hi": "साक्षी-प्रदर्श लिंक",
+      "title_en": "Each Exhibit Linked to Witness",
+      "severity": "critical",
+      "section_target": ["witness", "evidence"],
+      "keywords_required": [
+        ["साक्षी", "witness", "गवाह"],
+        ["प्रदर्श", "exhibit", "P.I.", "प्रदर्शनी"]
+      ],
+      "keywords_negative": [],
+      "always_ai": true,
+      "suggestion_hi": "प्रत्येक प्रदर्श का संबंधित साक्षी से लिंक चालान में स्पष्ट करें।"
+    },
+
+    {
+      "check_id": "SCN-01",
+      "sop_number": 11,
+      "group": "B",
+      "phase": "both",
+      "title_hi": "घटनास्थल पर पहुंचना",
+      "title_en": "Scene of Crime Visited",
+      "severity": "major",
+      "section_target": ["scene", "general"],
+      "keywords_required": [
+        ["घटनास्थल", "scene", "मौका", "मौके पर", "घटना स्थल", "घटना-स्थल"]
+      ],
+      "keywords_negative": ["घटनास्थल नहीं गए", "मौके पर नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "घटनास्थल पर जाने का विवरण तिथि और समय सहित दर्ज करें।"
+    },
+
+    {
+      "check_id": "SCN-02",
+      "sop_number": 11,
+      "group": "B",
+      "phase": "both",
+      "title_hi": "नजरी नक्शा / नक्शामौका",
+      "title_en": "Scene Sketch with Eyewitness",
+      "severity": "critical",
+      "section_target": ["scene"],
+      "keywords_required": [
+        ["नजरी नक्शा", "नक्शामौका", "sketch", "site plan", "नक्शा मौका", "मानचित्र", "map", "नक्शा"]
+      ],
+      "keywords_negative": ["नक्शा नहीं", "sketch नहीं बना"],
+      "always_ai": true,
+      "suggestion_hi": "नजरी नक्शा चक्षुदर्शी की उपस्थिति में तैयार करें और हस्ताक्षर कराएं।"
+    },
+
+    {
+      "check_id": "SCN-03",
+      "sop_number": 11,
+      "group": "B",
+      "phase": "both",
+      "title_hi": "फोटोग्राफी / वीडियोग्राफी",
+      "title_en": "Photography of Crime Scene",
+      "severity": "major",
+      "section_target": ["scene"],
+      "keywords_required": [
+        ["फोटोग्राफी", "photograph", "वीडियोग्राफी", "video", "फोटो", "photo", "छायाचित्र", "digital photo"]
+      ],
+      "keywords_negative": ["फोटो नहीं", "फोटोग्राफी नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "घटनास्थल की फोटोग्राफी और वीडियोग्राफी e-Sakshya ऐप से करें।"
+    },
+
+    {
+      "check_id": "SCN-04",
+      "sop_number": 11,
+      "group": "B",
+      "phase": "both",
+      "title_hi": "स्वतंत्र साक्षी — घटनास्थल",
+      "title_en": "Independent Witnesses at Scene",
+      "severity": "critical",
+      "section_target": ["scene", "witness"],
+      "keywords_required": [
+        ["पंच", "panch", "स्वतंत्र साक्षी", "independent witness", "गवाह"]
+      ],
+      "keywords_negative": [
+        "पुलिस कर्मी साक्षी", "constable witness", "केवल पुलिस", "only police",
+        "पुलिस कर्मचारी साक्षी", "सभी गवाह पुलिस"
+      ],
+      "always_ai": true,
+      "suggestion_hi": "घटनास्थल के पंच साक्षी स्वतंत्र नागरिक हों — पुलिस कर्मी नहीं।"
+    },
+
+    {
+      "check_id": "SCN-05",
+      "sop_number": 11,
+      "group": "B",
+      "phase": "both",
+      "title_hi": "साक्ष्य मौके पर सीलबंद",
+      "title_en": "Evidence Sealed at Spot",
+      "severity": "critical",
+      "section_target": ["scene", "seizure"],
+      "keywords_required": [
+        ["सीलबंद", "sealed", "शीलबंद", "seal", "सील"],
+        ["मौके पर", "on spot", "घटनास्थल पर", "at scene"]
+      ],
+      "keywords_negative": [
+        "सीलबंद नहीं", "सील नहीं किया", "बिना सील", "मौके पर सील नहीं",
+        "सीलबंद किए बिना", "उचित तरीके से नहीं"
+      ],
+      "always_ai": true,
+      "suggestion_hi": "जप्त साक्ष्य मौके पर ही अलग-अलग सीलबंद पैकेट में रखें।"
+    },
+
+    {
+      "check_id": "SCN-06",
+      "sop_number": 11,
+      "group": "B",
+      "phase": "both",
+      "title_hi": "अंगुल चिन्ह निरीक्षण",
+      "title_en": "Fingerprint and Struggle Mark Inspection",
+      "severity": "major",
+      "section_target": ["scene"],
+      "keywords_required": [
+        ["अंगुल चिन्ह", "fingerprint", "संघर्ष", "struggle", "finger print", "अंगुली"]
+      ],
+      "keywords_negative": [],
+      "always_ai": false,
+      "suggestion_hi": "अंगुल चिन्ह और संघर्ष के निशान का विवरण रिपोर्ट में दर्ज करें।"
+    },
+
+    {
+      "check_id": "SCN-07",
+      "sop_number": 11,
+      "group": "B",
+      "phase": "both",
+      "title_hi": "FSL यूनिट — घटनास्थल",
+      "title_en": "FSL Unit Called to Scene",
+      "severity": "major",
+      "section_target": ["scene", "evidence"],
+      "keywords_required": [
+        ["FSL", "एफ.एस.एल.", "SOCM", "फॉरेंसिक", "forensic", "विज्ञान प्रयोगशाला", "FSL team"]
+      ],
+      "keywords_negative": ["FSL नहीं बुलाई", "फॉरेंसिक नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "FSL यूनिट को तत्काल घटनास्थल पर बुलाएं।"
+    },
+
+    {
+      "check_id": "SCN-09",
+      "sop_number": 11,
+      "group": "B",
+      "phase": "both",
+      "title_hi": "रक्त / मिट्टी नमूने",
+      "title_en": "Blood and Soil Samples Collected",
+      "severity": "critical",
+      "section_target": ["scene", "evidence"],
+      "keywords_required": [
+        ["रक्त", "blood", "मिट्टी", "soil", "नमूना", "sample", "खून"]
+      ],
+      "keywords_negative": ["नमूना नहीं", "रक्त नहीं लिया"],
+      "always_ai": false,
+      "suggestion_hi": "रक्त और मिट्टी के नमूने सीलबंद करके FSL भेजें।"
+    },
+
+    {
+      "check_id": "SCN-12",
+      "sop_number": 11,
+      "group": "B",
+      "phase": "both",
+      "title_hi": "शव पंचायतनामा",
+      "title_en": "Body Inquest Panchnama",
+      "severity": "critical",
+      "section_target": ["scene"],
+      "keywords_required": [
+        ["पंचायतनामा", "panchnama", "शव", "body inquest", "inquest", "पंचनामा", "मर्ग"]
+      ],
+      "keywords_negative": ["पंचायतनामा नहीं", "inquest नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "शव का पंचायतनामा स्वतंत्र पंच साक्षियों की उपस्थिति में तैयार करें।"
+    },
+
+    {
+      "check_id": "ARR-01",
+      "sop_number": 11,
+      "group": "C",
+      "phase": "both",
+      "title_hi": "गिरफ्तारी पत्रक",
+      "title_en": "Arrest Memo Prepared",
+      "severity": "critical",
+      "section_target": ["arrest"],
+      "keywords_required": [
+        ["गिरफ्तारी पत्रक", "arrest memo", "गिरफ्तारी", "arrested", "गिरफ़्तार", "पकड़ा गया"]
+      ],
+      "keywords_negative": ["गिरफ्तारी पत्रक नहीं", "arrest memo नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "गिरफ्तारी पत्रक तत्काल तैयार करें और आरोपी के हस्ताक्षर लें।"
+    },
+
+    {
+      "check_id": "ARR-02",
+      "sop_number": 11,
+      "group": "C",
+      "phase": "both",
+      "title_hi": "परिजनों को सूचना",
+      "title_en": "Family Informed of Arrest",
+      "severity": "critical",
+      "section_target": ["arrest"],
+      "keywords_required": [
+        ["परिजन", "family", "परिवार", "relatives"],
+        ["सूचना", "informed", "notification", "सूचित", "बताया"]
+      ],
+      "keywords_negative": ["सूचना नहीं", "परिजनों को नहीं बताया"],
+      "always_ai": false,
+      "suggestion_hi": "गिरफ्तारी के 24 घंटे में परिजनों को सूचित करें और रजिस्टर में अंकित करें।"
+    },
+
+    {
+      "check_id": "ARR-04",
+      "sop_number": 4,
+      "group": "C",
+      "phase": "both",
+      "title_hi": "जप्ती साक्षी — स्वतंत्र",
+      "title_en": "Independent Seizure Witnesses",
+      "severity": "critical",
+      "section_target": ["seizure", "arrest"],
+      "keywords_required": [
+        ["जप्ती", "seizure", "जप्त", "बरामद", "जब्त"],
+        ["साक्षी", "witness", "पंच", "गवाह"]
+      ],
+      "keywords_negative": [
+        "पुलिस कर्मी साक्षी", "केवल पुलिस", "सभी गवाह पुलिस",
+        "पुलिस कर्मचारी साक्षी", "स्वतंत्र गवाह नहीं", "कोई स्वतंत्र गवाह नहीं"
+      ],
+      "always_ai": true,
+      "suggestion_hi": "जप्ती के साक्षी स्वतंत्र नागरिक हों — पुलिस स्टाफ नहीं।"
+    },
+
+    {
+      "check_id": "ARR-05",
+      "sop_number": 4,
+      "group": "C",
+      "phase": "both",
+      "title_hi": "जप्ती — वीडियो रिकॉर्डिंग",
+      "title_en": "AV Recording of Seizure",
+      "severity": "major",
+      "section_target": ["seizure"],
+      "keywords_required": [
+        ["वीडियो", "video", "रिकॉर्डिंग", "recording", "e-Sakshya", "ई-साक्ष्य"]
+      ],
+      "keywords_negative": ["वीडियो नहीं", "recording नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "e-Sakshya ऐप से जप्ती की वीडियो रिकॉर्डिंग अनिवार्य रूप से करें।"
+    },
+
+    {
+      "check_id": "ARR-08",
+      "sop_number": 4,
+      "group": "C",
+      "phase": "both",
+      "title_hi": "जप्त सामग्री मौके पर सीलबंद",
+      "title_en": "Seized Items Sealed at Spot",
+      "severity": "critical",
+      "section_target": ["seizure"],
+      "keywords_required": [
+        ["सीलबंद", "sealed", "शीलबंद", "सील"],
+        ["मौके पर", "on spot", "घटनास्थल पर"]
+      ],
+      "keywords_negative": [
+        "सीलबंद नहीं", "सील नहीं किया", "बिना सील",
+        "मौके पर सील नहीं", "चपड़ी सील नहीं", "कोई टीप नहीं"
+      ],
+      "always_ai": true,
+      "suggestion_hi": "जप्त सामग्री मौके पर ही सीलबंद करें — जप्ती पत्रक में टीप अंकित करें।"
+    },
+
+    {
+      "check_id": "ARR-09",
+      "sop_number": 4,
+      "group": "C",
+      "phase": "both",
+      "title_hi": "मेमोरेण्डम — धारा 27",
+      "title_en": "Memorandum Under Section 27",
+      "severity": "critical",
+      "section_target": ["arrest", "seizure"],
+      "keywords_required": [
+        ["मेमोरेण्डम", "memorandum", "Sec 27", "धारा 27", "सूचना मेमो", "disclosure"]
+      ],
+      "keywords_negative": ["मेमोरेण्डम नहीं", "धारा 27 नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "धारा 27 के अंतर्गत मेमोरेण्डम स्वतंत्र साक्षियों की उपस्थिति में तैयार करें।"
+    },
+
+    {
+      "check_id": "ARR-10",
+      "sop_number": 4,
+      "group": "C",
+      "phase": "both",
+      "title_hi": "मेमोरेण्डम — स्वतंत्र साक्षी",
+      "title_en": "Memo with Independent Witnesses",
+      "severity": "critical",
+      "section_target": ["arrest", "seizure"],
+      "keywords_required": [
+        ["मेमोरेण्डम", "memorandum", "सूचना मेमो"]
+      ],
+      "keywords_negative": [
+        "पुलिस कर्मी साक्षी", "केवल पुलिस", "स्वतंत्र साक्षी नहीं",
+        "ग्राम के आसपास निवास नहीं"
+      ],
+      "always_ai": true,
+      "suggestion_hi": "मेमोरेण्डम के साक्षी स्वतंत्र नागरिक और जप्ती स्थल के आसपास के निवासी हों।"
+    },
+
+    {
+      "check_id": "ARR-11",
+      "sop_number": 4,
+      "group": "C",
+      "phase": "both",
+      "title_hi": "24 घंटे में मजिस्ट्रेट",
+      "title_en": "Produced Before Magistrate in 24 Hours",
+      "severity": "critical",
+      "section_target": ["arrest", "general"],
+      "keywords_required": [
+        ["मजिस्ट्रेट", "magistrate"],
+        ["पेश", "produced", "24", "चौबीस"]
+      ],
+      "keywords_negative": ["24 घंटे में नहीं", "विलंब से पेश"],
+      "always_ai": false,
+      "suggestion_hi": "आरोपी को गिरफ्तारी के 24 घंटे में मजिस्ट्रेट के सामने पेश करें।"
+    },
+
+    {
+      "check_id": "EVD-01",
+      "sop_number": 11,
+      "group": "D",
+      "phase": "both",
+      "title_hi": "प्रदर्श FSL को प्रेषित",
+      "title_en": "Exhibits Sent to FSL",
+      "severity": "critical",
+      "section_target": ["evidence"],
+      "keywords_required": [
+        ["FSL", "एफ.एस.एल.", "फॉरेंसिक", "forensic", "प्रयोगशाला"],
+        ["प्रेषित", "sent", "भेजे", "भेजा", "submit"]
+      ],
+      "keywords_negative": ["FSL नहीं भेजा", "प्रेषित नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "सभी प्रदर्श शीघ्र FSL को प्रेषित करें और रसीद संलग्न करें।"
+    },
+
+    {
+      "check_id": "EVD-05",
+      "sop_number": 11,
+      "group": "D",
+      "phase": "both",
+      "title_hi": "पोस्टमार्टम रिपोर्ट",
+      "title_en": "Post-Mortem Report Obtained",
+      "severity": "critical",
+      "section_target": ["evidence", "general"],
+      "keywords_required": [
+        ["पोस्टमार्टम", "post mortem", "PM report", "पीएम रिपोर्ट", "शव परीक्षण", "autopsy"]
+      ],
+      "keywords_negative": ["पोस्टमार्टम नहीं", "PM report नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "पोस्टमार्टम रिपोर्ट प्राप्त कर चालान के साथ संलग्न करें।"
+    },
+
+    {
+      "check_id": "EVD-07",
+      "sop_number": 15,
+      "group": "D",
+      "phase": "both",
+      "title_hi": "धारा 65-B — इलेक्ट्रॉनिक साक्ष्य",
+      "title_en": "Section 65-B Certificate for Electronic Evidence",
+      "severity": "critical",
+      "section_target": ["evidence"],
+      "keywords_required": [
+        ["धारा 65", "Sec 65", "65-B", "65B", "65 बी", "section 65", "electronic evidence certificate"]
+      ],
+      "keywords_negative": ["65-B प्रमाण पत्र नहीं", "certificate नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "इलेक्ट्रॉनिक साक्ष्य के लिए धारा 65-B प्रमाण पत्र अनिवार्य है।"
+    },
+
+    {
+      "check_id": "EVD-08",
+      "sop_number": 11,
+      "group": "D",
+      "phase": "both",
+      "title_hi": "DNA नमूने FSL",
+      "title_en": "DNA Samples Sent to FSL",
+      "severity": "critical",
+      "section_target": ["evidence"],
+      "keywords_required": [
+        ["DNA", "डीएनए", "dna", "डी.एन.ए."]
+      ],
+      "keywords_negative": ["DNA नहीं", "DNA नमूना नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "DNA नमूने तत्काल FSL को प्रेषित करें।"
+    },
+
+    {
+      "check_id": "EVD-12",
+      "sop_number": 4,
+      "group": "D",
+      "phase": "both",
+      "title_hi": "जप्ती चिट / सील विवरण",
+      "title_en": "Seizure Tag and Seal Description",
+      "severity": "critical",
+      "section_target": ["seizure", "evidence"],
+      "keywords_required": [
+        ["जप्ती चिट", "seizure tag", "सील", "seal", "चिट", "tag"]
+      ],
+      "keywords_negative": ["जप्ती चिट नहीं", "चिट नहीं", "सील नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "प्रत्येक जप्त वस्तु पर जप्ती चिट और सील का विवरण लिखें।"
+    },
+
+    {
+      "check_id": "WIT-01",
+      "sop_number": 11,
+      "group": "E",
+      "phase": "both",
+      "title_hi": "साक्षी कथन — धारा 161",
+      "title_en": "Witness Statements Under Section 161",
+      "severity": "critical",
+      "section_target": ["witness"],
+      "keywords_required": [
+        ["साक्षी", "witness", "गवाह"],
+        ["कथन", "statement", "161", "धारा 161", "Sec 161", "बयान"]
+      ],
+      "keywords_negative": ["कथन नहीं", "161 नहीं", "बयान नहीं लिया"],
+      "always_ai": false,
+      "suggestion_hi": "सभी प्रमुख साक्षियों के धारा 161 कथन तत्काल दर्ज करें।"
+    },
+
+    {
+      "check_id": "WIT-02",
+      "sop_number": 11,
+      "group": "E",
+      "phase": "both",
+      "title_hi": "धारा 164 — मजिस्ट्रेट कथन",
+      "title_en": "Section 164 Magistrate Statement",
+      "severity": "critical",
+      "section_target": ["witness"],
+      "keywords_required": [
+        ["धारा 164", "Sec 164", "164 कथन", "JM कथन", "164 जे.एम.", "magistrate statement", "164"]
+      ],
+      "keywords_negative": ["164 नहीं", "164 कथन नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "मुख्य साक्षियों का धारा 164 कथन मजिस्ट्रेट से अभिलेखित कराएं।"
+    },
+
+    {
+      "check_id": "WIT-04",
+      "sop_number": 11,
+      "group": "E",
+      "phase": "both",
+      "title_hi": "TI परेड",
+      "title_en": "Test Identification Parade",
+      "severity": "critical",
+      "section_target": ["witness", "arrest"],
+      "keywords_required": [
+        ["TI parade", "TI परेड", "पहचान परेड", "identification parade", "शिनाख्ती", "TIP", "test identification"]
+      ],
+      "keywords_negative": ["TI परेड नहीं", "पहचान नहीं हो सकी", "पहचान परेड नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "TI परेड स्वतंत्र अधिकारी की उपस्थिति में कराएं।"
+    },
+
+    {
+      "check_id": "WIT-05",
+      "sop_number": 11,
+      "group": "E",
+      "phase": "both",
+      "title_hi": "TI परेड — स्वतंत्र अधिकारी",
+      "title_en": "TI Parade by Independent Officer",
+      "severity": "critical",
+      "section_target": ["witness", "arrest"],
+      "keywords_required": [
+        ["TI parade", "TI परेड", "शिनाख्ती", "identification parade"]
+      ],
+      "keywords_negative": ["IO द्वारा TI परेड", "स्वतंत्र नहीं"],
+      "always_ai": true,
+      "suggestion_hi": "TI परेड मामले के IO द्वारा नहीं — स्वतंत्र अधिकारी से करवाएं।"
+    },
+
+    {
+      "check_id": "WIT-10",
+      "sop_number": 11,
+      "group": "E",
+      "phase": "chargesheet",
+      "title_hi": "प्रत्येक आरोपी की भूमिका",
+      "title_en": "Each Accused Role Detailed",
+      "severity": "critical",
+      "section_target": ["general", "arrest"],
+      "keywords_required": [
+        ["आरोपी", "accused", "अभियुक्त"],
+        ["भूमिका", "role", "का कार्य", "संलिप्तता", "involvement"]
+      ],
+      "keywords_negative": ["भूमिका स्पष्ट नहीं", "कोई विवरण नहीं"],
+      "always_ai": true,
+      "suggestion_hi": "प्रत्येक आरोपी की पृथक भूमिका चालान में विस्तार से वर्णित करें।"
+    },
+
+    {
+      "check_id": "SEX-01",
+      "sop_number": 7,
+      "group": "F",
+      "phase": "fir",
+      "title_hi": "FIR — महिला अधिकारी",
+      "title_en": "FIR Recorded by Female Officer",
+      "severity": "critical",
+      "section_target": ["fir", "general"],
+      "keywords_required": [
+        ["महिला", "female", "woman", "महिला SI", "lady officer", "महिला अधिकारी"]
+      ],
+      "keywords_negative": ["पुरुष अधिकारी द्वारा", "महिला अधिकारी नहीं"],
+      "always_ai": true,
+      "suggestion_hi": "बलात्कार FIR अनिवार्यतः महिला अधिकारी द्वारा दर्ज होनी चाहिए।"
+    },
+
+    {
+      "check_id": "SEX-07",
+      "sop_number": 7,
+      "group": "F",
+      "phase": "both",
+      "title_hi": "18 से कम — महिला SI कथन",
+      "title_en": "Minor Victim Statement by Female SI",
+      "severity": "critical",
+      "section_target": ["witness", "general"],
+      "keywords_required": [
+        ["महिला उप निरीक्षक", "female SI", "woman SI", "महिला SI", "lady SI"]
+      ],
+      "keywords_negative": [],
+      "always_ai": true,
+      "suggestion_hi": "18 वर्ष से कम पीड़िता का कथन महिला उप निरीक्षक से लें।"
+    },
+
+    {
+      "check_id": "SEX-10",
+      "sop_number": 7,
+      "group": "F",
+      "phase": "both",
+      "title_hi": "चिकित्सीय परीक्षण 24 घंटे",
+      "title_en": "Medical Examination Within 24 Hours",
+      "severity": "critical",
+      "section_target": ["general", "evidence"],
+      "keywords_required": [
+        ["चिकित्सीय", "medical", "मेडिकल", "चिकित्सा"],
+        ["परीक्षण", "examination", "exam", "जांच", "24"]
+      ],
+      "keywords_negative": ["चिकित्सीय परीक्षण नहीं", "medical exam नहीं", "देरी से परीक्षण"],
+      "always_ai": false,
+      "suggestion_hi": "पीड़िता का चिकित्सीय परीक्षण FIR के 24 घंटे के भीतर करवाएं।"
+    },
+
+    {
+      "check_id": "SEX-12",
+      "sop_number": 7,
+      "group": "F",
+      "phase": "both",
+      "title_hi": "DNA नमूने — यौन अपराध",
+      "title_en": "DNA Samples for Sexual Offence",
+      "severity": "critical",
+      "section_target": ["evidence"],
+      "keywords_required": [
+        ["DNA", "डीएनए"],
+        ["FSL", "एफ.एस.एल.", "प्रयोगशाला"]
+      ],
+      "keywords_negative": ["DNA नहीं", "नमूना नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "यौन अपराध में DNA नमूने अनिवार्यतः FSL को प्रेषित करें।"
+    },
+
+    {
+      "check_id": "CYB-01",
+      "sop_number": 15,
+      "group": "G",
+      "phase": "both",
+      "title_hi": "हैश वैल्यू — डिजिटल उपकरण",
+      "title_en": "Hash Value of Digital Device",
+      "severity": "critical",
+      "section_target": ["evidence", "seizure"],
+      "keywords_required": [
+        ["hash", "हैश", "hash value", "MD5", "SHA", "digital hash"]
+      ],
+      "keywords_negative": ["hash नहीं", "हैश नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "डिजिटल उपकरण की हैश वैल्यू फॉरेंसिक मेमो में दर्ज करें।"
+    },
+
+    {
+      "check_id": "CYB-03",
+      "sop_number": 15,
+      "group": "G",
+      "phase": "both",
+      "title_hi": "इलेक्ट्रॉनिक उपकरण — सीलबंद",
+      "title_en": "Electronic Device Sealed and Sent to Lab",
+      "severity": "critical",
+      "section_target": ["seizure", "evidence"],
+      "keywords_required": [
+        ["सीलबंद", "sealed", "सील"],
+        ["इलेक्ट्रॉनिक", "electronic", "मोबाइल", "mobile", "लैपटॉप", "laptop", "device"]
+      ],
+      "keywords_negative": ["सीलबंद नहीं", "बिना सील"],
+      "always_ai": false,
+      "suggestion_hi": "इलेक्ट्रॉनिक उपकरण सीलबंद हालत में FSL भेजें।"
+    },
+
+    {
+      "check_id": "CYB-04",
+      "sop_number": 15,
+      "group": "G",
+      "phase": "both",
+      "title_hi": "धारा 65-B — डिजिटल साक्ष्य",
+      "title_en": "Section 65-B Certificate for Digital Evidence",
+      "severity": "critical",
+      "section_target": ["evidence"],
+      "keywords_required": [
+        ["65-B", "65B", "धारा 65", "Sec 65", "65 बी"]
+      ],
+      "keywords_negative": ["65-B नहीं", "certificate नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "CCTV/डिजिटल साक्ष्य के लिए धारा 65-B प्रमाण पत्र संलग्न करें।"
+    },
+
+    {
+      "check_id": "CYB-05",
+      "sop_number": 15,
+      "group": "G",
+      "phase": "both",
+      "title_hi": "साइबर जप्ती पत्रक",
+      "title_en": "Cyber Seizure Memo",
+      "severity": "critical",
+      "section_target": ["seizure"],
+      "keywords_required": [
+        ["साइबर जप्ती", "cyber seizure", "जप्ती पत्रक", "seizure memo"]
+      ],
+      "keywords_negative": ["जप्ती पत्रक नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "साइबर उपकरण जप्ती का पृथक पत्रक तैयार करें।"
+    },
+
+    {
+      "check_id": "CYB-08",
+      "sop_number": 15,
+      "group": "G",
+      "phase": "both",
+      "title_hi": "बैंक / नोडल अधिकारी",
+      "title_en": "Bank / Nodal Officer Contacted for Fraud",
+      "severity": "critical",
+      "section_target": ["general"],
+      "keywords_required": [
+        ["बैंक", "bank", "नोडल", "nodal", "freeze", "फ्रीज", "खाता", "account"]
+      ],
+      "keywords_negative": [],
+      "always_ai": false,
+      "suggestion_hi": "साइबर ठगी में बैंक/नोडल अधिकारी से तत्काल संपर्क कर खाता फ्रीज कराएं।"
+    },
+
+    {
+      "check_id": "CHD-01",
+      "sop_number": 13,
+      "group": "H",
+      "phase": "both",
+      "title_hi": "CWC / JJB को सूचना",
+      "title_en": "CWC / JJB Notified",
+      "severity": "critical",
+      "section_target": ["general"],
+      "keywords_required": [
+        ["CWC", "JJB", "बाल कल्याण", "child welfare", "किशोर", "juvenile", "बाल न्याय"]
+      ],
+      "keywords_negative": ["CWC को सूचना नहीं", "JJB नहीं"],
+      "always_ai": false,
+      "suggestion_hi": "CWC/JJB को तत्काल सूचित करें और रिकॉर्ड संलग्न करें।"
+    },
+
+    {
+      "check_id": "CHD-02",
+      "sop_number": 13,
+      "group": "H",
+      "phase": "both",
+      "title_hi": "बाल पीड़ित पहचान सुरक्षित",
+      "title_en": "Child Victim Identity Protected",
+      "severity": "critical",
+      "section_target": ["general"],
+      "keywords_required": [
+        ["नाम गोपनीय", "identity protected", "गोपनीय", "confidential", "नाम प्रकट नहीं"]
+      ],
+      "keywords_negative": ["नाम प्रकट किया", "identity disclosed"],
+      "always_ai": true,
+      "suggestion_hi": "बाल पीड़ित की पहचान गोपनीय रखें — नाम और पता प्रकट न करें।"
+    },
+
+    {
+      "check_id": "CHD-03",
+      "sop_number": 14,
+      "group": "H",
+      "phase": "both",
+      "title_hi": "NCPCR / बाल आयोग",
+      "title_en": "NCPCR Notified",
+      "severity": "major",
+      "section_target": ["general"],
+      "keywords_required": [
+        ["NCPCR", "बाल आयोग", "child commission", "राष्ट्रीय बाल"]
+      ],
+      "keywords_negative": [],
+      "always_ai": false,
+      "suggestion_hi": "NCPCR और राज्य बाल आयोग को सूचित करें।"
+    }
+
+  ],
+
+  "crime_group_map": {
+    "murder":           ["A","B","C","D","E"],
+    "rape":             ["A","C","D","E","F"],
+    "pocso":            ["A","C","D","E","F","H"],
+    "kidnapping":       ["A","B","C","D","E"],
+    "kidnapping_minor": ["A","C","D","E","F","H"],
+    "cyber":            ["A","C","D","G"],
+    "missing_child":    ["A","H"],
+    "robbery":          ["A","B","C","D","E"],
+    "dacoity":          ["A","B","C","D","E"],
+    "unknown":          ["A"]
+  },
+
+  "samiksha_failures": {
+    "critical": [
+      {"code":"S-C1","title_hi":"मौके पर सीलबंद नहीं","title_en":"Items not sealed at spot","phrases":["सीलबंद नहीं किया","बिना सील","सील नहीं","कोई टीप नहीं","सीलबंद किए बिना"]},
+      {"code":"S-C2","title_hi":"स्वतंत्र पंच साक्षी नहीं","title_en":"No independent panch witnesses","phrases":["कोई स्वतंत्र गवाह नहीं","सभी गवाह पुलिस","पुलिस कर्मी साक्षी","स्वतंत्र पंच नहीं"]},
+      {"code":"S-C3","title_hi":"मुख्य साक्षी पक्षद्रोही","title_en":"Key witness turned hostile","phrases":["पक्षद्रोही","hostile","मुकर गया","बयान से पलटा","अस्वीकार किया"]},
+      {"code":"S-C4","title_hi":"पीड़ित द्वारा पहचान नहीं","title_en":"Accused not identified by victim","phrases":["पहचान नहीं","नहीं पहचाना","पहचान नहीं हो सकी","पहली बार देखना"]},
+      {"code":"S-C5","title_hi":"साक्ष्य श्रृंखला टूटी","title_en":"Evidence chain broken","phrases":["साक्ष्य श्रृंखला","chain of custody","साक्ष्य नहीं मिला","गुम हो गया"]}
+    ],
+    "major": [
+      {"code":"S-M1","title_hi":"कोरे कागज पर हस्ताक्षर","title_en":"Witnesses signed blank papers","phrases":["कोरे कागज","blank paper","खाली कागज","बिना पढ़े हस्ताक्षर"]},
+      {"code":"S-M2","title_hi":"TI परेड नहीं / अनुचित","title_en":"Identification parade improper","phrases":["TI परेड नहीं","पहचान परेड नहीं","शिनाख्ती कार्यवाही नहीं","TIP नहीं"]},
+      {"code":"S-M3","title_hi":"FSL रिपोर्ट देरी से / नहीं","title_en":"FSL report late or absent","phrases":["FSL रिपोर्ट नहीं","FSL विलंब","FSL देरी से"]},
+      {"code":"S-M4","title_hi":"रोजनामचा / लॉगबुक नहीं","title_en":"Rojnamcha not produced","phrases":["रोजनामचा नहीं","logbook नहीं","रोजनामचा साना नहीं","lol log नहीं"]},
+      {"code":"S-M5","title_hi":"FIR और कथन में विरोधाभास","title_en":"Complainant statement contradicts FIR","phrases":["विरोधाभास","contradiction","FIR से अलग","FIR के विपरीत","असंगत"]},
+      {"code":"S-M6","title_hi":"पंच साक्षी जप्ती स्थल के नहीं","title_en":"Panch witnesses not from area","phrases":["जप्ती स्थल के नहीं","आसपास के नहीं","स्थानीय नहीं","क्षेत्र के बाहर"]}
+    ],
+    "minor": [
+      {"code":"S-N1","title_hi":"प्रक्रियात्मक दस्तावेज अनुपस्थित","title_en":"Procedural document missing","phrases":["दस्तावेज नहीं","प्रतिलिपि नहीं","संलग्न नहीं"]},
+      {"code":"S-N2","title_hi":"तिथि/समय असंगतता","title_en":"Date/time inconsistency","phrases":["तिथि असंगत","समय विरोधाभास","गलत तिथि","date inconsistency"]},
+      {"code":"S-N3","title_hi":"वाहन/बल विवरण नहीं","title_en":"Vehicle or force details missing","phrases":["वाहन नंबर नहीं","लॉगबुक नहीं","फोर्स विवरण नहीं"]},
+      {"code":"S-N4","title_hi":"साक्षी संख्या अपर्याप्त","title_en":"Insufficient witness count","phrases":["साक्षी कम","गवाह कम","insufficient witnesses"]}
+    ]
+  }
+}

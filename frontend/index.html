@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IAS — म.प्र. पुलिस</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f1923;--ink2:#1e2e40;--gold:#b8860b;--gold-lt:#fffaed;--gold-bd:#e8c840;
+  --bg:#f0efe9;--card:#fff;--bd:#d8d6cc;--bd2:#eae8e0;
+  --t1:#1a1a16;--t2:#3a3a34;--t3:#6a6a64;--t4:#aaa;
+  --green:#1b6e36;--gbg:#eaf4ee;--amber:#8a6200;--abg:#fff8e0;
+  --red:#9e1818;--rbg:#faeaea;--blue:#1a3e7a;--bbg:#eaf0fc;--bbd:#7aaee8;
+  --gray:#585852;--graybg:#f0efea;
+  --r:7px;--r2:11px;--sh:0 1px 3px rgba(0,0,0,.07);
+  --fs:17px;--fsm:15px;--fss:13px;--fsl:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:'Noto Sans Devanagari',sans-serif;background:var(--bg);color:var(--t1);font-size:var(--fs);line-height:1.65;}
+button,input,select,textarea{font-family:inherit;font-size:var(--fs);}
+.app{display:flex;height:100vh;overflow:hidden;}
+.rail{width:255px;background:var(--ink);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
+.rail-head{padding:20px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08);}
+.rail-logo{width:40px;height:40px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px;}
+.rail-title{color:#fff;font-size:14px;font-weight:700;line-height:1.3;}
+.rail-sub{color:rgba(255,255,255,.4);font-size:12px;margin-top:3px;}
+.rail-nav{padding:10px 8px;flex:1;}
+.nav-grp-label{color:rgba(255,255,255,.35);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:8px 10px 4px;}
+.nb{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;background:none;border-radius:var(--r);cursor:pointer;color:rgba(255,255,255,.55);font-size:var(--fsm);font-weight:500;text-align:left;margin-bottom:2px;transition:all .15s;}
+.nb:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.9);}
+.nb.on{background:rgba(255,255,255,.12);color:#fff;}
+.nb.sub{padding-left:26px;font-size:var(--fss);}
+.nb svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.nbadge{margin-left:auto;background:var(--gold);color:var(--ink);font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;}
+.rail-foot{padding:10px 14px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:rgba(255,255,255,.25);}
+.body{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:var(--card);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.tb-left h1{font-size:var(--fsl);font-weight:700;}
+.tb-left p{font-size:var(--fss);color:var(--t3);margin-top:1px;}
+.tb-right{display:flex;align-items:center;gap:12px;}
+.tb-date{font-size:var(--fss);color:var(--t3);}
+.ltog{display:flex;border:1.5px solid var(--bd);border-radius:var(--r);overflow:hidden;}
+.lbtn{padding:6px 13px;border:none;background:var(--card);cursor:pointer;font-size:var(--fss);font-weight:700;color:var(--t3);transition:all .15s;}
+.lbtn.on{background:var(--ink);color:#fff;}
+.btn{padding:8px 16px;border-radius:var(--r);font-size:var(--fsm);font-weight:600;cursor:pointer;border:none;transition:all .15s;}
+.btn-dk{background:var(--ink);color:#fff;}.btn-dk:hover{background:var(--ink2);}
+.btn-ol{background:var(--card);color:var(--t2);border:1.5px solid var(--bd);}.btn-ol:hover{border-color:var(--ink);color:var(--ink);}
+.btn-rd{background:var(--red);color:#fff;}
+.btn-sm{padding:6px 12px;font-size:var(--fss);}
+.content{flex:1;overflow-y:auto;padding:22px;}
+.screen{display:none;}.screen.on{display:block;}
+.empty{padding:36px;text-align:center;color:var(--t3);font-size:var(--fsm);}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r2);padding:20px;box-shadow:var(--sh);margin-bottom:14px;}
+.sc{background:var(--card);border:1px solid var(--bd);border-radius:var(--r2);overflow:hidden;box-shadow:var(--sh);margin-bottom:14px;}
+.sch{padding:12px 18px;border-bottom:1px solid var(--bd2);font-size:var(--fsm);font-weight:700;background:#fafaf7;display:flex;justify-content:space-between;align-items:center;}
+.scn{font-size:var(--fss);font-weight:400;color:var(--t3);}
+.uwrap{max-width:680px;margin:0 auto;}
+.phase-row{display:flex;gap:10px;margin-bottom:16px;}
+.pbtn{flex:1;padding:11px;border:2px solid var(--bd);border-radius:var(--r);background:var(--card);cursor:pointer;font-weight:700;font-size:var(--fsm);color:var(--t2);transition:all .15s;}
+.pbtn.on{border-color:var(--ink);background:var(--bbg);color:var(--ink);}
+.dz{border:2px dashed var(--bd);border-radius:var(--r2);padding:40px 22px;text-align:center;cursor:pointer;transition:all .2s;}
+.dz:hover,.dz.drag{border-color:var(--ink);background:var(--bbg);}
+.dz-ico{width:44px;height:44px;margin:0 auto 12px;color:var(--t3);}
+.dz-ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.4;}
+.dz h3{font-size:var(--fsm);font-weight:700;margin-bottom:5px;}
+.dz p{font-size:var(--fss);color:var(--t3);}
+.fchip{display:none;align-items:center;gap:10px;padding:11px 13px;background:var(--gold-lt);border:1px solid var(--gold-bd);border-radius:var(--r);margin-top:12px;}
+.fchip.show{display:flex;}
+.fcn{font-size:var(--fsm);font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fcrm{background:none;border:none;cursor:pointer;color:var(--t3);font-size:18px;padding:2px 6px;}
+.subbtn{display:none;width:100%;margin-top:12px;padding:13px;background:var(--ink);color:#fff;border:none;border-radius:var(--r);font-size:var(--fsm);font-weight:700;cursor:pointer;}
+.subbtn.show{display:block;}
+.subbtn:disabled{opacity:.55;cursor:not-allowed;}
+.progbox{display:none;background:var(--bbg);border:1px solid var(--bbd);border-radius:var(--r);padding:16px;margin-top:12px;}
+.progbox.show{display:block;}
+.progtop{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.spin{width:19px;height:19px;border:3px solid var(--bbd);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.steps{list-style:none;font-size:var(--fss);color:var(--t3);}
+.step{padding:3px 0 3px 18px;position:relative;}
+.step::before{content:"·";position:absolute;left:5px;}
+.step.done{color:var(--green);font-weight:500;}.step.done::before{content:"✓";}
+.rpw{display:none;}.rpw.show{display:block;}
+.rbar{padding:14px 18px;border-radius:var(--r2);margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.risk-RED{background:var(--rbg);border:2px solid var(--red);color:var(--red);}
+.risk-YELLOW{background:var(--abg);border:2px solid var(--amber);color:var(--amber);}
+.risk-GREEN{background:var(--gbg);border:2px solid var(--green);color:var(--green);}
+.rico{font-size:26px;flex-shrink:0;}.rtxt{flex:1;}.rtitle{font-size:var(--fsm);font-weight:700;}.rdesc{font-size:var(--fss);font-weight:400;margin-top:2px;opacity:.85;}
+.rbtns{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap;}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
+.mk{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--t3);margin-bottom:2px;}
+.mv{font-size:var(--fsm);font-weight:700;}
+.srow{display:flex;align-items:center;gap:12px;margin-top:14px;}
+.strack{flex:1;height:12px;background:var(--bd2);border-radius:6px;overflow:hidden;}
+.sfill{height:100%;border-radius:6px;transition:width .9s ease;}
+.snum{font-size:19px;font-weight:700;white-space:nowrap;}
+.ctrs{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:14px;}
+.ctr{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:11px 6px;text-align:center;box-shadow:var(--sh);}
+.ctr-n{font-size:24px;font-weight:700;}
+.ctr-l{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.3px;margin-top:2px;}
+.c-ink{color:var(--ink);}.c-g{color:var(--green);}.c-a{color:var(--amber);}.c-r{color:var(--red);}.c-gy{color:var(--gray);}
+.cr{display:grid;grid-template-columns:100px 1fr 95px 65px 34px;gap:11px;padding:11px 16px;border-bottom:1px solid var(--bd2);font-size:var(--fsm);align-items:start;}
+.cr:last-child{border-bottom:none;}
+.cr:hover{background:#fafaf7;}
+.op{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;}
+.op-PASS{background:var(--gbg);color:var(--green);}
+.op-FAIL{background:var(--rbg);color:var(--red);}
+.op-CANNOT_VERIFY{background:var(--abg);color:var(--amber);}
+.op-INSUFFICIENT_DATA{background:var(--graybg);color:var(--gray);}
+.ctitle{font-weight:600;}
+.creason{font-size:var(--fss);color:var(--t3);margin-top:2px;}
+.csnip{font-size:12px;color:var(--t4);font-style:italic;margin-top:3px;padding-left:8px;border-left:2px solid var(--bd2);}
+.aitag{display:inline-block;font-size:10px;background:var(--bbg);color:var(--blue);padding:1px 5px;border-radius:3px;margin-left:4px;font-weight:700;}
+.sv{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;}
+.sv-critical{background:var(--rbg);color:var(--red);}
+.sv-major{background:var(--abg);color:var(--amber);}
+.sv-minor{background:var(--graybg);color:var(--gray);}
+.mcb{width:17px;height:17px;cursor:pointer;accent-color:var(--ink);}
+.sgr{display:grid;grid-template-columns:20px 1fr;gap:9px;padding:11px 16px;border-bottom:1px solid var(--bd2);font-size:var(--fsm);}
+.sgr:last-child{border-bottom:none;}
+.sgtitle{font-weight:700;}.sgact{font-size:var(--fss);color:var(--t3);margin-top:2px;}
+.rbody{padding:18px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.fgrp{display:flex;flex-direction:column;gap:5px;}
+.flbl{font-size:var(--fss);font-weight:700;color:var(--t2);}
+.finp{padding:9px 12px;border:1.5px solid var(--bd);border-radius:var(--r);font-size:var(--fsm);color:var(--t1);background:var(--card);}
+.finp:focus{outline:none;border-color:var(--ink);}
+.fta{padding:9px 12px;border:1.5px solid var(--bd);border-radius:var(--r);font-size:var(--fsm);color:var(--t1);background:var(--card);resize:vertical;min-height:75px;}
+.fta:focus{outline:none;border-color:var(--ink);}
+.ract{display:flex;gap:9px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap;}
+.htbl{background:var(--card);border:1px solid var(--bd);border-radius:var(--r2);overflow:hidden;box-shadow:var(--sh);}
+.hh{display:grid;grid-template-columns:1fr 120px 120px 90px 90px;padding:10px 16px;background:#fafaf7;border-bottom:1px solid var(--bd);font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;}
+.hr{display:grid;grid-template-columns:1fr 120px 120px 90px 90px;padding:12px 16px;border-bottom:1px solid var(--bd2);cursor:pointer;align-items:center;font-size:var(--fsm);transition:background .1s;}
+.hr:hover{background:#f7f6f0;}.hr:last-child{border-bottom:none;}
+.hfn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hsub{font-size:var(--fss);color:var(--t3);margin-top:2px;}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:5px;}
+.dot-G{background:var(--green);}.dot-Y{background:var(--amber);}.dot-R{background:var(--red);}
+.fr2{display:grid;grid-template-columns:1fr 120px 120px 80px 90px;padding:12px 16px;border-bottom:1px solid var(--bd2);cursor:pointer;align-items:center;font-size:var(--fsm);transition:background .1s;}
+.fr2:hover{background:#f7f6f0;}.fr2:last-child{border-bottom:none;}
+.failrow{padding:12px 16px;border-bottom:1px solid var(--bd2);font-size:var(--fsm);}
+.failrow:last-child{border-bottom:none;}
+.fcode{font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;display:inline-block;margin-right:7px;}
+.fcode-CRITICAL{background:var(--rbg);color:var(--red);}
+.fcode-MAJOR{background:var(--abg);color:var(--amber);}
+.fcode-MINOR{background:var(--graybg);color:var(--gray);}
+.fcourt{font-size:var(--fss);color:var(--t4);font-style:italic;margin-top:3px;padding-left:9px;border-left:2px solid var(--bd2);}
+.draftbox{background:var(--gold-lt);border:1px solid var(--gold-bd);border-radius:var(--r);padding:16px;white-space:pre-wrap;font-size:var(--fss);line-height:1.7;}
+.rtbl{width:100%;border-collapse:collapse;}
+.rtbl th{padding:9px 13px;font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;background:#fafaf7;border-bottom:1px solid var(--bd);text-align:left;}
+.rtbl td{padding:11px 13px;font-size:var(--fsm);border-bottom:1px solid var(--bd2);}
+.rtbl tr:last-child td{border-bottom:none;}.rtbl tr:hover td{background:#fafaf7;}
+.sg{color:var(--green);font-weight:700;}.sw{color:var(--amber);font-weight:700;}.sb{color:var(--red);font-weight:700;}
+.pat{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--gold);border-radius:var(--r);padding:13px 16px;margin-bottom:10px;box-shadow:var(--sh);}
+.pat-type{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--gold);margin-bottom:3px;}
+.pat-desc{font-size:var(--fsm);margin-bottom:3px;}
+.pat-meta{font-size:var(--fss);color:var(--t3);}
+.insuff{background:var(--abg);border-left:4px solid var(--amber);border-radius:var(--r);padding:11px 14px;margin-bottom:12px;font-size:var(--fss);display:none;}
+.insuff.show{display:block;}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .rail,.topbar,.phase-row,.progbox,.subbtn,.dz,.fchip,
+  .rbtns,.ract,.ltog,.nb,.rail-foot,
+  #scHist,#scSamHist,#scPat,#scRank{display:none!important;}
+  .app,.body,.content{display:block!important;height:auto;overflow:visible;}
+  .screen{display:none!important;}
+  #scSop{display:block!important;}
+  .rpw{display:block!important;}
+  body{font-size:13px;background:#fff;color:#000;}
+  .phdr{display:block!important;}
+  .sc,.card{border:1px solid #ccc;page-break-inside:avoid;margin-bottom:9px;box-shadow:none;}
+  .cr{font-size:12px;padding:6px 11px;grid-template-columns:75px 1fr 85px 55px;page-break-inside:avoid;}
+  .cr>div:last-child{display:none;}
+  .ctrs{gap:5px;}.ctr{padding:7px;border:1px solid #ccc;}
+  .ctr-n{font-size:19px;}
+}.phdr{display:none;}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="rail">
+  <div class="rail-head">
+    <div class="rail-logo">IAS</div>
+    <div class="rail-title lbl" data-hi="IAS — बुद्धिमान जांच प्रणाली" data-en="IAS — Intelligence Audit System">IAS — बुद्धिमान जांच प्रणाली</div>
+    <div class="rail-sub lbl" data-hi="म.प्र. साइबर पुलिस" data-en="MP Cyber Police">म.प्र. साइबर पुलिस</div>
+  </div>
+  <nav class="rail-nav">
+    <div class="nav-grp-label lbl" data-hi="SOP जांचकर्ता" data-en="SOP Checker">SOP जांचकर्ता</div>
+    <button class="nb" data-sc="scSop"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span class="lbl" data-hi="नई जांच" data-en="New Audit">नई जांच</span></button>
+    <button class="nb sub" data-sc="scHist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="lbl" data-hi="जांच इतिहास" data-en="Audit History">जांच इतिहास</span><span class="nbadge" id="sopCnt">0</span></button>
+    <div class="nav-grp-label lbl" style="margin-top:8px" data-hi="समीक्षा" data-en="Samiksha">समीक्षा</div>
+    <button class="nb" data-sc="scSamNew"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="lbl" data-hi="नई समीक्षा" data-en="New Analysis">नई समीक्षा</span></button>
+    <button class="nb sub" data-sc="scSamHist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="lbl" data-hi="समीक्षा इतिहास" data-en="Analysis History">समीक्षा इतिहास</span><span class="nbadge" id="samCnt">0</span></button>
+    <button class="nb sub" data-sc="scPat"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span class="lbl" data-hi="पैटर्न विश्लेषण" data-en="Pattern Analysis">पैटर्न विश्लेषण</span></button>
+    <button class="nb sub" data-sc="scRank"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span class="lbl" data-hi="रैंकिंग डैशबोर्ड" data-en="Ranking Dashboard">रैंकिंग डैशबोर्ड</span></button>
+  </nav>
+  <div class="rail-foot">v3.0 · DeepSeek-V3 + Mistral OCR</div>
+</aside>
+<main class="body">
+  <div class="topbar">
+    <div class="tb-left"><h1 id="pgTitle">नई जांच</h1><p id="pgMeta" class="lbl" data-hi="FIR / आरोप-पत्र अपलोड करें" data-en="Upload FIR / Chargesheet">FIR / आरोप-पत्र अपलोड करें</p></div>
+    <div class="tb-right">
+      <div class="ltog"><button class="lbtn on" id="btnHi">हिंदी</button><button class="lbtn" id="btnEn">English</button></div>
+      <span class="tb-date" id="tdate"></span>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- SOP AUDIT -->
+    <div class="screen on" id="scSop">
+      <div class="uwrap">
+        <div class="card" id="uploadCard">
+          <div class="phase-row" style="display:none">
+            <button class="pbtn on" data-phase="chargesheet">📋 <span class="lbl" data-hi="आरोप-पत्र जांच" data-en="Chargesheet Audit">आरोप-पत्र जांच</span></button>
+          </div>
+          <div class="dz" id="sopDz">
+            <div class="dz-ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+            <h3 class="lbl" data-hi="PDF यहाँ खींचें या क्लिक करें" data-en="Drag PDF here or click">PDF यहाँ खींचें या क्लिक करें</h3>
+            <p class="lbl" data-hi="FIR · आरोप-पत्र · हस्तलिखित · अधिकतम 50MB" data-en="FIR · Chargesheet · Handwritten · Max 50MB">FIR · आरोप-पत्र · हस्तलिखित · अधिकतम 50MB</p>
+            <input type="file" id="sopF" accept=".pdf" style="display:none">
+          </div>
+          <div class="fchip" id="sopChip"><span style="font-size:20px">📄</span><div style="flex:1;overflow:hidden"><div class="fcn" id="sopFN"></div><div style="font-size:12px;color:var(--t3)" id="sopFS"></div></div><button class="fcrm" id="sopRm">✕</button></div>
+          <div class="mfields" id="mfields" style="display:none;margin:12px 0;gap:10px;flex-direction:column;">
+            <div style="font-size:12px;color:var(--t3);margin-bottom:4px;" class="lbl" data-hi="(वैकल्पिक) मैन्युअल फील्ड भरें:" data-en="(Optional) Fill manual fields:">(वैकल्पिक) मैन्युअल फील्ड भरें:</div>
+            <input type="text" id="mfFir" placeholder="FIR Number" style="padding:10px 12px;border:1px solid var(--bd);border-radius:var(--r);font-size:var(--fsm);width:100%;">
+            <input type="text" id="mfPs" placeholder="Police Station" style="padding:10px 12px;border:1px solid var(--bd);border-radius:var(--r);font-size:var(--fsm);width:100%;">
+            <input type="text" id="mfDist" placeholder="District" style="padding:10px 12px;border:1px solid var(--bd);border-radius:var(--r);font-size:var(--fsm);width:100%;">
+            <input type="text" id="mfIo" placeholder="IO Name" style="padding:10px 12px;border:1px solid var(--bd);border-radius:var(--r);font-size:var(--fsm);width:100%;">
+          </div>
+          <button class="subbtn" id="sopBtn">🔍 <span class="lbl" data-hi="जांच शुरू करें" data-en="Start Audit">जांच शुरू करें</span></button>
+          <div class="progbox" id="sopProg">
+            <div class="progtop"><div class="spin"></div><strong class="lbl" data-hi="जांच जारी है…" data-en="Audit in progress…">जांच जारी है…</strong></div>
+            <ul class="steps">
+              <li class="step lbl" id="s1" data-hi="📤 अपलोड" data-en="📤 Upload">📤 अपलोड</li>
+              <li class="step lbl" id="s2" data-hi="🔠 OCR पठन" data-en="🔠 OCR reading">🔠 OCR पठन</li>
+              <li class="step lbl" id="s3" data-hi="🔍 संरचना निष्कर्षण" data-en="🔍 Structure extraction">🔍 संरचना निष्कर्षण</li>
+              <li class="step lbl" id="s4" data-hi="⚖️ SOP नियम जांच" data-en="⚖️ SOP rule check">⚖️ SOP नियम जांच</li>
+              <li class="step lbl" id="s5" data-hi="🤖 AI द्वितीय समीक्षा" data-en="🤖 AI second pass">🤖 AI द्वितीय समीक्षा</li>
+              <li class="step lbl" id="s6" data-hi="📝 रिपोर्ट तैयार" data-en="📝 Report ready">📝 रिपोर्ट तैयार</li>
+            </ul>
+          </div>
+        </div>
+        <div class="rpw" id="sopRpt">
+          <div class="phdr" style="text-align:center;padding:12px 0 10px;border-bottom:2px solid #0f1923;margin-bottom:14px;">
+            <div style="font-size:17px;font-weight:700;color:#0f1923">मध्यप्रदेश पुलिस — IAS अनुपालन रिपोर्ट</div>
+            <div style="font-size:12px;color:#555;margin-top:2px">Intelligent Audit System · MP Police · Investigation Compliance Report</div>
+            <div style="font-size:11px;color:#555;margin-top:2px" id="pdate"></div>
+          </div>
+          <div class="rbar risk-RED" id="rbar">
+            <div class="rico" id="rico">🔴</div>
+            <div class="rtxt"><div class="rtitle" id="rtitle">—</div><div class="rdesc" id="rdesc"></div></div>
+            <div class="rbtns">
+              <button class="btn btn-ol btn-sm" id="btnNA">+ <span class="lbl" data-hi="नई जांच" data-en="New Audit">नई जांच</span></button>
+              <button class="btn btn-ol btn-sm" id="btnP">🖨️ <span class="lbl" data-hi="प्रिंट" data-en="Print">प्रिंट</span></button>
+            </div>
+          </div>
+          <div class="insuff" id="insuff">⚠️ <strong class="lbl" data-hi="अपूर्ण डेटा:" data-en="Incomplete data:">अपूर्ण डेटा:</strong> <span class="lbl" data-hi="कुछ बिंदु सत्यापित नहीं हो सके।" data-en="Some checks could not be verified.">कुछ बिंदु सत्यापित नहीं हो सके।</span></div>
+          <div class="card"><div class="mg" id="mgrid"></div>
+            <div class="srow"><div class="strack"><div class="sfill" id="sfill" style="width:0"></div></div><div class="snum" id="snum">—</div></div>
+            <div style="font-size:var(--fss);color:var(--t3);margin-top:5px"><span class="lbl" data-hi="विश्वास स्कोर:" data-en="Confidence:">विश्वास स्कोर:</span> <strong id="cnum">—</strong></div>
+          </div>
+          <div class="ctrs">
+            <div class="ctr"><div class="ctr-n c-g" id="cP">0</div><div class="ctr-l lbl" data-hi="पास" data-en="PASS">पास</div></div>
+            <div class="ctr"><div class="ctr-n c-r" id="cF">0</div><div class="ctr-l lbl" data-hi="असफल" data-en="FAIL">असफल</div></div>
+            <div class="ctr"><div class="ctr-n c-a" id="cC">0</div><div class="ctr-l lbl" data-hi="अनिश्चित" data-en="UNCERTAIN">अनिश्चित</div></div>
+            <div class="ctr"><div class="ctr-n c-gy" id="cI">0</div><div class="ctr-l lbl" data-hi="अपूर्ण" data-en="INCOMPLETE">अपूर्ण</div></div>
+            <div class="ctr"><div class="ctr-n c-ink" id="cT">0</div><div class="ctr-l lbl" data-hi="कुल" data-en="TOTAL">कुल</div></div>
+          </div>
+          <div class="sc" id="sugCard" style="display:none"><div class="sch">🤖 <span class="lbl" data-hi="सुझाव — कमियों को ठीक करें" data-en="Suggestions — Fix the gaps">सुझाव — कमियों को ठीक करें</span><span class="scn" id="sugN"></span></div><div id="sugL"></div></div>
+          <div class="sc"><div class="sch">⚖️ <span class="lbl" data-hi="SOP जांच परिणाम" data-en="SOP Audit Results">SOP जांच परिणाम</span><span class="scn lbl" data-hi="FAIL → अनिश्चित → PASS" data-en="FAIL → Uncertain → PASS">FAIL → अनिश्चित → PASS</span></div><div id="chkL"></div></div>
+          <div class="sc"><div class="sch">📝 <span class="lbl" data-hi="टिप्पणी एवं थाने को भेजें" data-en="Remarks &amp; Send to Station">टिप्पणी एवं थाने को भेजें</span></div>
+            <div class="rbody">
+              <div class="frow"><div class="fgrp"><label class="flbl lbl" data-hi="प्रेषण थाना" data-en="Recipient Station">प्रेषण थाना</label><input class="finp" id="rSt" placeholder="थाना नाम, जिला"></div><div class="fgrp"><label class="flbl lbl" data-hi="IO / SHO नाम" data-en="IO / SHO Name">IO / SHO नाम</label><input class="finp" id="rOf" placeholder="Sub-Inspector / Inspector"></div></div>
+              <div class="frow"><div class="fgrp"><label class="flbl lbl" data-hi="ईमेल / WhatsApp" data-en="Email / WhatsApp">ईमेल / WhatsApp</label><input class="finp" id="rCo" placeholder="email@mppolice.gov.in / 9XXXXXXXXX"></div><div class="fgrp"><label class="flbl lbl" data-hi="जिला / रेंज" data-en="District / Range">जिला / रेंज</label><input class="finp" id="rDi" placeholder="जिला, रेंज"></div></div>
+              <div class="fgrp"><label class="flbl lbl" data-hi="टिप्पणी" data-en="Remarks">टिप्पणी</label><textarea class="fta" id="rRm" placeholder="कमियां और आवश्यक सुधार…"></textarea></div>
+              <div class="ract">
+                <button class="btn btn-ol btn-sm" id="btnP2">🖨️ <span class="lbl" data-hi="पूर्ण रिपोर्ट प्रिंट" data-en="Print Full Report">पूर्ण रिपोर्ट प्रिंट</span></button>
+                <button class="btn btn-dk btn-sm" id="btnSv">💾 <span class="lbl" data-hi="सहेजें" data-en="Save">सहेजें</span></button>
+                <button class="btn btn-rd btn-sm" id="btnSd">↩️ <span class="lbl" data-hi="थाने को भेजें" data-en="Send to Station">थाने को भेजें</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="screen" id="scHist">
+      <div class="htbl"><div class="hh"><div class="lbl" data-hi="फ़ाइल / केस" data-en="File / Case">फ़ाइल / केस</div><div class="lbl" data-hi="अपराध" data-en="Crime">अपराध</div><div class="lbl" data-hi="FIR" data-en="FIR">FIR</div><div class="lbl" data-hi="स्कोर" data-en="Score">स्कोर</div><div class="lbl" data-hi="दिनांक" data-en="Date">दिनांक</div></div><div id="histL"><div class="empty lbl" data-hi="लोड हो रहा है…" data-en="Loading…">लोड हो रहा है…</div></div></div>
+    </div>
+
+    <!-- SAMIKSHA NEW -->
+    <div class="screen" id="scSamNew">
+      <div class="uwrap">
+        <div class="card" id="samUploadCard">
+          <div class="dz" id="samDz">
+            <div class="dz-ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+            <h3 class="lbl" data-hi="कोर्ट केस PDF अपलोड करें" data-en="Upload Court Case PDF">कोर्ट केस PDF अपलोड करें</h3>
+            <p class="lbl" data-hi="सिस्टम स्वचालित रूप से निर्णय पृष्ठों का पता लगाता है" data-en="System automatically detects judgment pages">सिस्टम स्वचालित रूप से निर्णय पृष्ठों का पता लगाता है</p>
+            <input type="file" id="samF" accept=".pdf" style="display:none">
+          </div>
+          <div class="fchip" id="samChip"><span style="font-size:20px">📄</span><div style="flex:1;overflow:hidden"><div class="fcn" id="samFN"></div><div style="font-size:12px;color:var(--t3)" id="samFS"></div></div><button class="fcrm" id="samRm">✕</button></div>
+          <button class="subbtn" id="samBtn">🔍 <span class="lbl" data-hi="समीक्षा चलाएं" data-en="Run Samiksha">समीक्षा चलाएं</span></button>
+          <div class="progbox" id="samProg">
+            <div class="progtop"><div class="spin"></div><strong class="lbl" data-hi="समीक्षा जारी है…" data-en="Samiksha in progress…">समीक्षा जारी है…</strong></div>
+            <ul class="steps">
+              <li class="step lbl" id="q1" data-hi="📤 अपलोड" data-en="📤 Upload">� अपलोड</li>
+              <li class="step lbl" id="q2" data-hi="🔠 OCR पठन" data-en="🔠 OCR reading">🔠 OCR पठन</li>
+              <li class="step lbl" id="q3" data-hi="⚖️ विश्लेषण" data-en="⚖️ Analysis">⚖️ विश्लेषण</li>
+              <li class="step lbl" id="q4" data-hi="📝 रिपोर्ट तैयार" data-en="📝 Report ready">📝 रिपोर्ट तैयार</li>
+            </ul>
+          </div>
+        </div>
+        <div class="rpw" id="samRpt">
+          <div class="card" id="samMeta"></div>
+          <div class="sc" id="samFC"><div class="sch">⚖️ <span class="lbl" data-hi="न्यायालय द्वारा चिह्नित कमियां" data-en="Failures Identified by Court">न्यायालय द्वारा चिह्नित कमियां</span><span class="scn" id="samFN2"></span></div><div id="samFL"></div></div>
+          <div class="sc" id="draftCard" style="display:none">
+            <div class="sch">📨 <span class="lbl" data-hi="ड्राफ्ट नोटिस पत्र" data-en="Draft Notice Letter">ड्राफ्ट नोटिस पत्र</span><button class="btn btn-sm btn-ol" id="cpyDraft">📋 <span class="lbl" data-hi="कॉपी" data-en="Copy">कॉपी</span></button></div>
+            <div class="draftbox" id="draftTxt"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAM HISTORY -->
+    <div class="screen" id="scSamHist">
+      <div class="htbl">
+        <div class="hh" style="grid-template-columns:1fr 120px 120px 80px 90px"><div class="lbl" data-hi="केस" data-en="Case">केस</div><div class="lbl" data-hi="थाना" data-en="Station">थाना</div><div class="lbl" data-hi="FIR" data-en="FIR">FIR</div><div class="lbl" data-hi="कमियां" data-en="Failures">कमियां</div><div class="lbl" data-hi="दिनांक" data-en="Date">दिनांक</div></div>
+        <div id="samHL"><div class="empty lbl" data-hi="लोड हो रहा है…" data-en="Loading…">लोड हो रहा है…</div></div>
+      </div>
+    </div>
+
+    <!-- PATTERNS -->
+    <div class="screen" id="scPat"><div id="patL"><div class="empty lbl" data-hi="लोड हो रहा है…" data-en="Loading…">लोड हो रहा है…</div></div></div>
+
+    <!-- RANKING -->
+    <div class="screen" id="scRank">
+      <div class="sc" style="margin-bottom:18px"><div class="sch">📍 <span class="lbl" data-hi="जिला रैंकिंग" data-en="District Ranking">जिला रैंकिंग</span><span class="scn lbl" data-hi="औसत स्कोर के आधार पर" data-en="By average score">औसत स्कोर के आधार पर</span></div><div style="overflow-x:auto"><table class="rtbl" id="distT"><tbody><tr><td class="empty lbl" data-hi="लोड…" data-en="Loading…">लोड…</td></tr></tbody></table></div></div>
+      <div class="sc"><div class="sch">👮 <span class="lbl" data-hi="IO रैंकिंग (न्यूनतम 3 केस)" data-en="IO Ranking (min 3 cases)">IO रैंकिंग (न्यूनतम 3 केस)</span><span class="scn lbl" data-hi="पैटर्न संकेतक — प्रदर्शन मूल्यांकन नहीं" data-en="Pattern indicator — not performance evaluation">पैटर्न संकेतक — प्रदर्शन मूल्यांकन नहीं</span></div><div style="overflow-x:auto"><table class="rtbl" id="offT"><tbody><tr><td class="empty lbl" data-hi="लोड…" data-en="Loading…">लोड…</td></tr></tbody></table></div></div>
+    </div>
+
+  </div>
+</main>
+</div>
+<script>
+(function(){
+"use strict";
+var L="hi",phase="chargesheet",sopF=null,samF=null,caseId=null;
+var $=function(id){return document.getElementById(id);};
+var $$=function(s){return document.querySelectorAll(s);};
+function esc(s){return s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function fmtD(iso){return iso?new Date(iso).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"—";}
+function fmtSz(b){return b<1024?b+" B":b<1048576?(b/1024).toFixed(1)+" KB":(b/1048576).toFixed(1)+" MB";}
+async function sget(url){var r=await fetch(url);var ct=r.headers.get("content-type")||"";if(!ct.includes("application/json")) throw new Error("Server error "+r.status);return r.json();}
+var TTLS={scSop:{hi:["नई जांच","FIR / आरोप-पत्र अपलोड करें"],en:["New Audit","Upload FIR / Chargesheet"]},scHist:{hi:["जांच इतिहास","पूर्व में जांचे गए केस"],en:["Audit History","Previously audited cases"]},scSamNew:{hi:["नई समीक्षा","न्यायालय निर्णय अपलोड करें"],en:["New Analysis","Upload court judgment"]},scSamHist:{hi:["समीक्षा इतिहास","पूर्व समीक्षा रिपोर्ट"],en:["Analysis History","Past samiksha reports"]},scPat:{hi:["पैटर्न विश्लेषण","बार-बार आने वाली कमियां"],en:["Pattern Analysis","Recurring failures"]},scRank:{hi:["रैंकिंग डैशबोर्ड","जिला और IO विश्लेषण"],en:["Ranking Dashboard","District and IO analysis"]}};
+function setL(l){L=l;$("btnHi").classList.toggle("on",l==="hi");$("btnEn").classList.toggle("on",l==="en");$$(".lbl").forEach(function(el){if(el.tagName==="INPUT"||el.tagName==="TEXTAREA")return;var v=el.dataset[l];if(v!==undefined)el.textContent=v;});var cur=document.querySelector(".nb.on");if(cur){var sc=cur.dataset.sc;var pg=TTLS[sc];if(pg){$("pgTitle").textContent=pg[l][0];$("pgMeta").textContent=pg[l][1];}}}
+$("btnHi").addEventListener("click",function(){setL("hi");});
+$("btnEn").addEventListener("click",function(){setL("en");});
+function goSc(sc){$$(".screen").forEach(function(s){s.classList.remove("on");});$$(".nb").forEach(function(b){b.classList.remove("on");});var el=$(sc);if(el)el.classList.add("on");var nb=document.querySelector(".nb[data-sc='"+sc+"']");if(nb)nb.classList.add("on");var pg=TTLS[sc]||{hi:["IAS",""],en:["IAS",""]};$("pgTitle").textContent=pg[L][0];$("pgMeta").textContent=pg[L][1];if(sc==="scHist")loadHist();if(sc==="scSamHist")loadSamHist();if(sc==="scPat")loadPat();if(sc==="scRank")loadRank();}
+window.goSc=goSc;
+$$(".nb[data-sc]").forEach(function(b){b.addEventListener("click",function(){goSc(b.dataset.sc);});});
+$$(".pbtn").forEach(function(b){b.addEventListener("click",function(){$$(".pbtn").forEach(function(x){x.classList.remove("on");});b.classList.add("on");phase=b.dataset.phase;});});
+function pickF(file,fn,fs,chip,btn){if(!file.name.toLowerCase().endsWith(".pdf")){alert(L==="hi"?"केवल PDF स्वीकार्य है।":"Only PDF accepted.");return;}if(file.size>52428800){alert(L==="hi"?"50MB से बड़ी फ़ाइल।":"File too large.");return;}sopF=file;$(fn).textContent=file.name;$(fs).textContent=fmtSz(file.size);$(chip).classList.add("show");$(btn).classList.add("show");$("mfields").style.display="flex";}
+var sd=$("sopDz"),si=$("sopF");
+sd.addEventListener("click",function(){si.click();});
+sd.addEventListener("dragover",function(e){e.preventDefault();sd.classList.add("drag");});
+sd.addEventListener("dragleave",function(){sd.classList.remove("drag");});
+sd.addEventListener("drop",function(e){e.preventDefault();sd.classList.remove("drag");if(e.dataTransfer.files[0])pickF(e.dataTransfer.files[0],"sopFN","sopFS","sopChip","sopBtn");});
+si.addEventListener("change",function(e){if(e.target.files[0])pickF(e.target.files[0],"sopFN","sopFS","sopChip","sopBtn");});
+$("sopRm").addEventListener("click",function(){sopF=null;si.value="";$("sopChip").classList.remove("show");$("sopBtn").classList.remove("show");$("mfields").style.display="none";$("mfFir").value="";$("mfPs").value="";$("mfDist").value="";$("mfIo").value="";});
+var samDz=$("samDz"),samI=$("samF");
+samDz.addEventListener("click",function(){samI.click();});
+samDz.addEventListener("dragover",function(e){e.preventDefault();samDz.classList.add("drag");});
+samDz.addEventListener("dragleave",function(){samDz.classList.remove("drag");});
+samDz.addEventListener("drop",function(e){e.preventDefault();samDz.classList.remove("drag");if(e.dataTransfer.files[0])pickSamF(e.dataTransfer.files[0]);});
+samI.addEventListener("change",function(e){if(e.target.files[0])pickSamF(e.target.files[0]);});
+$("samRm").addEventListener("click",function(){samF=null;samI.value="";$("samChip").classList.remove("show");$("samBtn").classList.remove("show");});
+function pickSamF(file){if(!file.name.toLowerCase().endsWith(".pdf")){alert(L==="hi"?"केवल PDF स्वीकार्य है।":"Only PDF accepted.");return;}if(file.size>52428800){alert(L==="hi"?"50MB से बड़ी फ़ाइल।":"File too large.");return;}samF=file;$("samFN").textContent=file.name;$("samFS").textContent=fmtSz(file.size);$("samChip").classList.add("show");$("samBtn").classList.add("show");}
+function sd2(id){var e=$(id);if(e)e.classList.add("done");}
+function rs(ids){ids.forEach(function(id){var e=$(id);if(e)e.classList.remove("done");});}
+$("sopBtn").addEventListener("click",runSop);
+async function runSop(){if(!sopF)return;$("sopBtn").disabled=true;$("sopRpt").classList.remove("show");$("sopProg").classList.add("show");rs(["s1","s2","s3","s4","s5","s6"]);var sq=["s1","s2","s3","s4","s5"],i=0;var t=setInterval(function(){if(i<sq.length)sd2(sq[i++]);},1400);var fd=new FormData();fd.append("file",sopF);fd.append("phase",phase);fd.append("lang",L);var mfFir=$("mfFir").value.trim(),mfPs=$("mfPs").value.trim(),mfDist=$("mfDist").value.trim(),mfIo=$("mfIo").value.trim();if(mfFir)fd.append("fir_number",mfFir);if(mfPs)fd.append("police_station",mfPs);if(mfDist)fd.append("district",mfDist);if(mfIo)fd.append("io_name",mfIo);try{var r=await fetch("/api/audit",{method:"POST",body:fd});clearInterval(t);if(!r.ok){var e=await r.json().catch(function(){return{detail:r.statusText};});throw new Error(e.detail||r.statusText);}var d=await r.json();sq.forEach(function(s){sd2(s);});sd2("s6");setTimeout(function(){$("sopProg").classList.remove("show");$("uploadCard").style.display="none";renderSop(d);},500);}catch(err){clearInterval(t);$("sopProg").classList.remove("show");alert((L==="hi"?"त्रुटि: ":"Error: ")+err.message);}finally{$("sopBtn").disabled=false;}}
+function renderSop(r){if(!r||typeof r!=="object")return;caseId=r.case_id||null;var hi=L==="hi";var risk=r.risk||"RED";$("rbar").className="rbar risk-"+risk;$("rico").textContent=risk==="GREEN"?"🟢":risk==="YELLOW"?"🟡":"🔴";var RL={GREEN:{hi:"जोखिम: हरा — अनुपालन संतोषजनक",en:"Risk: GREEN — Satisfactory"},YELLOW:{hi:"जोखिम: पीला — समीक्षा आवश्यक",en:"Risk: YELLOW — Review Required"},RED:{hi:"जोखिम: लाल — गंभीर कमियां — बरी होने का खतरा",en:"Risk: RED — Critical Gaps — Acquittal Risk"}};$("rtitle").textContent=(RL[risk]||RL.RED)[L];var cf=(r.critical_failures||[]).length;$("rdesc").textContent=cf>0?(hi?cf+" गंभीर चेकपॉइंट विफल।":cf+" critical checkpoints failed."):"";$("insuff").classList.toggle("show",!!r.insufficient_flag);var m=r.metadata||{};if(m.police_station&&!$("rSt").value)$("rSt").value=m.police_station;if(m.io_name&&!$("rOf").value)$("rOf").value=m.io_name;if(m.district&&!$("rDi").value)$("rDi").value=m.district;var MF=[["FIR क्रमांक","FIR",m.fir_number],["थाना","Station",m.police_station],["जिला","District",m.district],["IO","IO",m.io_name],["अपराध","Crime",m.crime_type],["चरण","Phase",m.phase==="fir"?"FIR":"Chargesheet"],["धाराएं","Sections",(m.sections_invoked||[]).join(", ")||"—"],["पीड़ित आयु","Victim Age",m.victim_age!=null?m.victim_age+(m.is_minor_victim?" (अल्पवयस्क)":""):"—"]];$("mgrid").innerHTML=MF.map(function(f){return'<div><div class="mk">'+esc(hi?f[0]:f[1])+'</div><div class="mv">'+esc(f[2]||"—")+'</div></div>';}).join("");var sc=r.compliance_score||0;
+$("snum").textContent=sc.toFixed(1)+" / 100";$("sfill").style.width=sc+"%";$("sfill").style.background=sc>=80?"var(--green)":sc>=50?"var(--amber)":"var(--red)";$("cnum").textContent=(r.confidence_score||0).toFixed(1)+"%";$("cP").textContent=r.passed||0;$("cF").textContent=r.failed||0;$("cC").textContent=r.cannot_verify||0;$("cI").textContent=r.insufficient||0;$("cT").textContent=r.total_checks||0;var sugs=r.suggestions||[];if(sugs.length){$("sugCard").style.display="block";$("sugN").textContent=" — "+sugs.length+(hi?" सुझाव":" suggestions");$("sugL").innerHTML=sugs.map(function(s){var ico=s.severity==="critical"?"🔴":s.severity==="major"?"🟡":"🔵";return'<div class="sgr"><div style="font-size:16px">'+ico+'</div><div><div class="sgtitle">'+esc(s.title_hi||s.title)+' <span style="font-size:11px;color:var(--t3)">['+esc(s.check_id)+']</span></div><div class="sgact">'+esc(s.action_hi||s.action)+'</div></div></div>';}).join("");}else{$("sugCard").style.display="none";}var SEV={critical:0,major:1,minor:2},OUT={FAIL:0,CANNOT_VERIFY:1,INSUFFICIENT_DATA:2,PASS:3};var sorted=[].slice.call(r.results||[]).sort(function(a,b){return(OUT[a.outcome]-OUT[b.outcome])||(SEV[a.severity]-SEV[b.severity]);});$("chkL").innerHTML=sorted.map(function(c){return'<div class="cr"><div><span class="op op-'+esc(c.outcome)+'">'+esc(c.outcome)+'</span><div style="margin-top:4px"><span class="sv sv-'+esc(c.severity)+'">'+esc(c.severity)+'</span></div></div><div><div class="ctitle">'+esc(c.title_hi||c.title)+(c.ai_reviewed?'<span class="aitag">AI✓</span>':'')+'</div><div class="creason">'+esc(c.reason_hi||c.reason)+'</div>'+(c.evidence_snippet?'<div class="csnip">"'+esc(c.evidence_snippet)+'"</div>':'')+'</div><div style="font-size:12px;color:var(--t3)">SOP '+c.sop_number+'<br>'+esc(c.check_id)+'</div><div style="font-size:12px;color:var(--t3)">'+esc(c.group||c.category||"")+'</div><div style="text-align:center"><input type="checkbox" class="mcb" data-id="'+esc(c.check_id)+'" data-case="'+(caseId||"")+'"></div></div>';}).join("")||'<div class="empty">'+(hi?"कोई परिणाम नहीं":"No results")+'</div>';if(caseId)rcb(caseId);$("pdate").textContent=(hi?"मुद्रण:":"Print:")+new Date().toLocaleString("en-IN");$("sopRpt").classList.add("show");setTimeout(function(){$("sopRpt").scrollIntoView({behavior:"smooth",block:"start"});},100);}
+function rcb(cid){$$(".mcb").forEach(function(cb){var k="ias_"+cid+"_"+cb.dataset.id;if(localStorage.getItem(k)==="1")cb.checked=true;cb.addEventListener("change",function(){localStorage.setItem(k,cb.checked?"1":"0");});});}
+$("btnNA").addEventListener("click",function(){$("sopRpt").classList.remove("show");$("uploadCard").style.display="";sopF=null;$("sopF").value="";$("sopChip").classList.remove("show");$("sopBtn").classList.remove("show");$("mfields").style.display="none";$("mfFir").value="";$("mfPs").value="";$("mfDist").value="";$("mfIo").value="";});
+$("samBtn").addEventListener("click",function(){if(!samF)return;$("samBtn").disabled=true;$("samRpt").classList.remove("show");$("samProg").classList.add("show");rs(["q1","q2","q3","q4"]);var sq=["q1","q2","q3"],i=0;var t=setInterval(function(){if(i<sq.length)sd2(sq[i++]);},1800);var fd=new FormData();fd.append("file",samF);fd.append("lang",L);runSamiksha(fd,t);});
+async function runSamiksha(fd,t){try{var r=await fetch("/api/samiksha",{method:"POST",body:fd});clearInterval(t);var d=await r.json();["q1","q2","q3"].forEach(function(s){sd2(s);});sd2("q4");setTimeout(function(){$("samProg").classList.remove("show");$("samUploadCard").style.display="none";if(d.ocr_warning){var statusEl=document.createElement("div");statusEl.style.cssText="position:fixed;top:20px;right:20px;padding:16px;background:#fff3cd;border:1px solid #ffc107;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);z-index:1000;max-width:320px;";statusEl.innerHTML="<div style='font-weight:700;color:#856404;margin-bottom:4px'>⚠ Low OCR Confidence</div><div style='color:#856404;font-size:13px'>"+esc(d.ocr_warning)+"</div>";document.body.appendChild(statusEl);setTimeout(function(){statusEl.remove();},5000);}renderSam(d);},500);}catch(err){clearInterval(t);$("samProg").classList.remove("show");var statusEl=document.createElement("div");statusEl.style.cssText="position:fixed;top:20px;right:20px;padding:16px;background:#dc3545;border:1px solid #dc3545;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);z-index:1000;max-width:320px;";statusEl.innerHTML="<div style='font-weight:700;color:#fff;margin-bottom:4px'>❌ Error</div><div style='color:#fff;font-size:13px'>"+esc(err.message)+"</div>";document.body.appendChild(statusEl);setTimeout(function(){statusEl.remove();},5000);}finally{$("samBtn").disabled=false;}}
+function doPrint(){$("uploadCard").style.display="none";window.print();}
+$("btnP").addEventListener("click",doPrint);$("btnP2").addEventListener("click",doPrint);
+$("btnSv").addEventListener("click",function(){localStorage.setItem("ias_rem_"+(caseId||"d"),JSON.stringify({st:$("rSt").value,of:$("rOf").value,co:$("rCo").value,di:$("rDi").value,rm:$("rRm").value,at:new Date().toISOString()}));alert(L==="hi"?"✅ सहेजा गया।":"✅ Saved.");});
+$("btnSd").addEventListener("click",function(){var co=$("rCo").value,rm=$("rRm").value.trim();if(!rm){alert(L==="hi"?"टिप्पणी लिखें।":"Write remarks first.");return;}var st=$("rSt").value,di=$("rDi").value,of=$("rOf").value;var msg=L==="hi"?"म.प्र. पुलिस — IAS जांच रिपोर्ट\n\nथाना: "+st+(di?", "+di:"")+(of?"\nIO: "+of:"")+"\n\nटिप्पणी:\n"+rm+"\n\n— Intelligent Audit System":"MP Police — IAS Audit Report\n\nStation: "+st+(di?", "+di:"")+(of?"\nIO: "+of:"")+"\n\nRemarks:\n"+rm+"\n\n— Intelligent Audit System";var dg=co.replace(/\D/g,"");if(dg.length>=10)window.open("https://wa.me/91"+dg.slice(-10)+"?text="+encodeURIComponent(msg),"_blank");else if(co.indexOf("@")>-1)window.open("mailto:"+co+"?subject="+encodeURIComponent("IAS Audit — "+(st||"Station"))+"&body="+encodeURIComponent(msg),"_blank");else navigator.clipboard.writeText(msg).then(function(){alert(L==="hi"?"✅ क्लिपबोर्ड में कॉपी।":"✅ Copied.");});});
+function renderSam(r){if(!r||typeof r!=="object")return;var hi=L==="hi";var fails=r.failures||[];$("samMeta").innerHTML='<div class="mg">'+[["FIR","FIR",r.fir_number],["थाना","Station",r.police_station],["जिला","District",r.district],["IO","IO",r.io_name],["निर्णय","Verdict",r.verdict],["तिथि","Date",r.judgment_date]].map(function(f){return'<div><div class="mk">'+esc(hi?f[0]:f[1])+'</div><div class="mv">'+esc(f[2]||"—")+'</div></div>';}).join("")+'</div>'+(fails.length?'<div style="margin-top:12px;padding:9px 13px;background:var(--rbg);border-radius:var(--r);font-size:var(--fss);">⚠️ <strong>'+fails.filter(function(f){return f.severity==="critical";}).length+(hi?" गंभीर":" critical")+" + "+fails.filter(function(f){return f.severity==="major";}).length+(hi?" प्रमुख":" major")+" + "+fails.filter(function(f){return f.severity==="minor";}).length+(hi?" मामूली कमियां":" minor failures")+'</strong></div>':"");$("samFN2").textContent=" — "+fails.length+(hi?" कमियां":" failures");$("samFL").innerHTML=fails.length?fails.map(function(f){return'<div class="failrow"><span class="fcode fcode-'+(f.severity||"MINOR").toUpperCase()+'">'+esc(f.code)+'</span><span style="font-weight:700">'+esc(hi?f.title_hi:f.title_en)+'</span>'+(f.court_statement?'<div class="fcourt">"'+esc(f.court_statement)+'"</div>':'')+'</div>';}).join(""):'<div class="empty">'+(hi?"कोई कमी नहीं मिली":"No failures found")+'</div>';var draft=hi?r.draft_mail_hi:r.draft_mail_en;if(draft){$("draftCard").style.display="block";$("draftTxt").textContent=draft;}else{$("draftCard").style.display="none";}$("samRpt").classList.add("show");setTimeout(function(){$("samRpt").scrollIntoView({behavior:"smooth",block:"start"});},100);loadSamHist();}
+$("cpyDraft").addEventListener("click",function(){navigator.clipboard.writeText($("draftTxt").textContent).then(function(){alert(L==="hi"?"✅ कॉपी हो गया।":"✅ Copied.");});});
+async function deleteAudit(id){if(!confirm("Delete this audit permanently?"))return;await fetch("/api/audit/"+id,{method:"DELETE"});location.reload();}
+async function loadHist(){$("histL").innerHTML='<div class="empty">'+(L==="hi"?"लोड हो रहा है…":"Loading…")+'</div>';try{var d=await sget("/api/cases?limit=100");var cs=d.cases||[];$("sopCnt").textContent=cs.length;if(!cs.length){$("histL").innerHTML='<div class="empty">'+(L==="hi"?"अभी कोई केस नहीं।":"No cases yet.")+'</div>';return;}$("histL").innerHTML=cs.map(function(c){var sc=c.compliance_score,risk=sc==null?"?":sc>=80?"G":sc>=50?"Y":"R";var col=sc==null?"":sc>=80?"c-g":sc>=50?"c-a":"c-r";var fn=c.original_filename||c.file_name||"";return'<div class="hr" data-cid="'+c.id+'"><div><div class="hfn">'+esc(fn)+'</div><div class="hsub">'+esc(c.police_station||"")+(c.crime_type?" · "+c.crime_type:"")+'</div></div><div>'+esc(c.crime_type||"—")+'</div><div>'+esc(c.fir_number||"—")+'</div><div class="'+col+'"><strong>'+(sc!=null?sc.toFixed(1):"—")+'</strong>'+(risk!=="?"?'<span class="dot dot-'+risk+'"></span>':"")+'</div><div class="hsub">'+(c.upload_time?new Date(c.upload_time).toLocaleString():fmtD(c.created_at))+'</div><button onclick="deleteAudit('+c.id+')" style="padding:4px 8px;margin-left:8px;background:var(--red);color:white;border:none;border-radius:4px;cursor:pointer;font-size:12px;">🗑 Delete</button></div>';}).join("");$$(".hr[data-cid]").forEach(function(row){row.addEventListener("click",function(){openCase(parseInt(row.dataset.cid));});});}catch(e){$("histL").innerHTML='<div class="empty">'+(L==="hi"?"त्रुटि: ":"Error: ")+esc(e.message)+'</div>';}}
+async function openCase(cid){try{var d=await sget("/api/cases/"+cid);var c=d.case||{},res=d.results||[];var sec=c.sections_invoked;try{sec=typeof sec==="string"?JSON.parse(sec):(Array.isArray(sec)?sec:[]);}catch(e){sec=[];}var fr={case_id:cid,metadata:{fir_number:c.fir_number,police_station:c.police_station,district:c.district,crime_type:c.crime_type,phase:c.phase,sections_invoked:sec,io_name:c.io_name,victim_age:c.victim_age,is_minor_victim:!!c.is_minor_victim},compliance_score:c.compliance_score||0,confidence_score:c.confidence_score||0,total_checks:res.length,passed:res.filter(function(r){return r.outcome==="PASS";}).length,failed:res.filter(function(r){return r.outcome==="FAIL";}).length,cannot_verify:res.filter(function(r){return r.outcome==="CANNOT_VERIFY";}).length,insufficient:res.filter(function(r){return r.outcome==="INSUFFICIENT_DATA";}).length,results:res.map(function(r){return Object.assign({},r,{title_hi:r.title_hi||r.title,reason_hi:r.reason_hi||r.reason});}),insufficient_flag:!!c.insufficient_data,critical_failures:res.filter(function(r){return r.outcome==="FAIL"&&r.severity==="critical";}).map(function(r){return r.check_id;}),suggestions:res.filter(function(r){return["FAIL","CANNOT_VERIFY","INSUFFICIENT_DATA"].indexOf(r.outcome)>-1;}).map(function(r){return{check_id:r.check_id,title_hi:r.title_hi||r.title,severity:r.severity,outcome:r.outcome,action_hi:r.suggestion_hi||("'"+r.title+"' की पुष्टि करें।")};}),risk:c.risk||(c.compliance_score>=80?"GREEN":c.compliance_score>=50?"YELLOW":"RED")};goSc("scSop");$("uploadCard").style.display="none";setTimeout(function(){renderSop(fr);},80);}catch(e){alert((L==="hi"?"केस लोड नहीं हो सका: ":"Could not load case: ")+e.message);}}
+async function loadSamHist(){$("samHL").innerHTML='<div class="empty">'+(L==="hi"?"लोड हो रहा है…":"Loading…")+'</div>';try{var d=await sget("/api/samiksha?limit=100");var rs=d.reports||[];$("samCnt").textContent=rs.length;if(!rs.length){$("samHL").innerHTML='<div class="empty">'+(L==="hi"?"अभी कोई समीक्षा नहीं।":"No samiksha reports yet.")+'</div>';return;}$("samHL").innerHTML=rs.map(function(r){return'<div class="fr2"><div><div class="hfn">'+esc(r.case_id_court||("Samiksha #"+r.id))+'</div><div class="hsub">'+esc(r.verdict||"")+'</div></div><div>'+esc(r.police_station||"—")+'</div><div>'+esc(r.fir_number||"—")+'</div><div style="color:var(--red);font-weight:700">'+(r.failures_count||0)+'</div><div class="hsub">'+fmtD(r.created_at)+'</div></div>';}).join("");}catch(e){$("samHL").innerHTML='<div class="empty">'+(L==="hi"?"त्रुटि: ":"Error: ")+esc(e.message)+'</div>';}}
+async function loadPat(){$("patL").innerHTML='<div class="empty">'+(L==="hi"?"लोड हो रहा है…":"Loading…")+'</div>';try{var d=await sget("/api/patterns?min_count=2");var pats=d.patterns||[];if(!pats.length){$("patL").innerHTML='<div class="empty">'+(L==="hi"?"अभी कोई पैटर्न नहीं — अधिक केस जांचने पर दिखेगा।":"No patterns yet — appears after more cases are analysed.")+'</div>';return;}$("patL").innerHTML=pats.map(function(p){return'<div class="pat"><div class="pat-type">'+esc(p.pattern_type)+" · "+p.occurrence_count+"× "+(L==="hi"?"घटित":"occurrences")+'</div><div class="pat-desc">'+esc(p.description)+'</div><div class="pat-meta">'+esc(p.district||"")+(p.police_station?" · "+p.police_station:"")+" · "+(L==="hi"?"पहली बार:":"First:")+" "+fmtD(p.first_seen)+'</div></div>';}).join("");}catch(e){$("patL").innerHTML='<div class="empty">'+(L==="hi"?"त्रुटि: ":"Error: ")+esc(e.message)+'</div>';}}
+async function loadRank(){try{var d=await sget("/api/ranking");var hi=L==="hi";var ds=d.districts||[];$("distT").innerHTML=ds.length?'<thead><tr><th>#</th><th>'+(hi?"जिला":"District")+'</th><th>'+(hi?"कुल केस":"Cases")+'</th><th>'+(hi?"RED केस":"RED")+'</th><th>'+(hi?"औसत स्कोर":"Avg Score")+'</th></tr></thead><tbody>'+ds.map(function(d,i){var sc=d.avg_score||0;var cl=sc>=80?"sg":sc>=50?"sw":"sb";return'<tr><td style="color:var(--t3);font-weight:700">'+(i+1)+'</td><td><strong>'+esc(d.district||"—")+'</strong></td><td>'+d.total_cases+'</td><td style="color:var(--red);font-weight:700">'+d.red_cases+'</td><td class="'+cl+'">'+sc+'</td></tr>';}).join("")+'</tbody>':'<tbody><tr><td class="empty">'+(hi?"अभी पर्याप्त डेटा नहीं।":"Not enough data yet.")+'</td></tr></tbody>';var os=d.officers||[];$("offT").innerHTML=os.length?'<thead><tr><th>#</th><th>'+(hi?"IO नाम":"IO Name")+'</th><th>'+(hi?"जिला":"District")+'</th><th>'+(hi?"केस":"Cases")+'</th><th>'+(hi?"औसत स्कोर":"Avg Score")+'</th></tr></thead><tbody>'+os.map(function(o,i){var sc=o.avg_score||0;var cl=sc>=80?"sg":sc>=50?"sw":"sb";return'<tr><td style="color:var(--t3);font-weight:700">'+(i+1)+'</td><td><strong>'+esc(o.io_name||"—")+'</strong></td><td>'+esc(o.district||"—")+'</td><td>'+o.total_cases+'</td><td class="'+cl+'">'+sc+'</td></tr>';}).join("")+'</tbody>':'<tbody><tr><td class="empty">'+(hi?"न्यूनतम 3 केस वाले IO दिखेंगे।":"IOs with minimum 3 cases will appear here.")+'</td></tr></tbody>';}catch(e){console.warn("ranking:",e);}}
+$("tdate").textContent=new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
+document.querySelector(".nb[data-sc='scSop']").classList.add("on");
+}());
+</script>
+</body>
+</html>
