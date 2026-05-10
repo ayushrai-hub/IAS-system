@@ -283,6 +283,145 @@ def prepare_official_letter_bundle(
         "off_desig": _truncate(off_desig, 160),
         "sig_data_uri": sig_uri,
         "footer_note": "IAS — auto-generated supervisory memo",
+        "samiksha_mode": False,
+        "judgment_lines": [],
+        "_picked": picked,
+        "_sig_path_file": sig_path,
+    }
+
+
+def prepare_samiksha_official_letter_bundle(
+    sam_row: dict,
+    letter: dict,
+    signing: Optional[dict],
+    include_failure_ids: Optional[list],
+    signature_image_path: Optional[str],
+) -> Optional[dict]:
+    """Payload for Samiksha supervisory PDF — selected DB failure row ids only."""
+    raw_ids = include_failure_ids or []
+    ids: list[int] = []
+    for x in raw_ids:
+        try:
+            ids.append(int(x))
+        except (TypeError, ValueError):
+            continue
+    if not ids:
+        logger.warning("samiksha official letter: empty include_failure_ids")
+        return None
+
+    failures_all = sam_row.get("failures") or []
+    by_id = {}
+    for f in failures_all:
+        fid = f.get("id")
+        if fid is not None:
+            by_id[int(fid)] = f
+
+    picked = []
+    for fid in ids:
+        row = by_id.get(fid)
+        if row:
+            picked.append(row)
+    if not picked:
+        logger.warning("samiksha official letter: no matching failure rows")
+        return None
+
+    sign = signing or {}
+    off_name = (sign.get("name") or IAS_SIGNING_OFFICER_NAME or "").strip()
+    off_desig = (sign.get("designation") or IAS_SIGNING_OFFICER_DESIGNATION or "").strip()
+    sig_path = (signature_image_path or IAS_DIGITAL_SIGNATURE_PATH or "").strip()
+
+    letter = letter or {}
+    to_station = (letter.get("recipient_station") or "").strip()
+    to_officer = (letter.get("recipient_officer") or "").strip()
+    contact = (letter.get("contact_note") or "").strip()
+    dist_rng = (letter.get("district_range") or "").strip()
+    remarks = (letter.get("remarks") or "").strip()
+
+    fir = sam_row.get("fir_number") or "अज्ञात"
+    ps_case = sam_row.get("police_station") or ""
+    dist_case = sam_row.get("district") or ""
+
+    line_to = to_station or ps_case or "—"
+    dist_line = _truncate(dist_rng or dist_case, 180) if (dist_rng or dist_case) else ""
+
+    case_ref = _truncate(str(sam_row.get("case_id_court") or "—"), 140)
+    subject = (
+        f"विषय: न्यायालय निर्णय संदर्भ {case_ref} — "
+        "अनुसंधान / साक्ष्य / अभियोजन में न्यायालय द्वारा चिह्नित कमियों के सुधार हेतु।"
+    )
+    intro = (
+        "निम्नलिखित बिंदु न्यायालय के निर्णय पाठ से Intelligent Audit System (IAS) द्वारा "
+        "संरचित किए गए हैं। संबंधित इकाई सही एसओपी व कार्यविधि के अनुसार तत्काल सुधार करे तथा "
+        "आवश्यक होने पर वरिष्ठ कार्यालय को अवगत कराए। सम्मानित संबोधन का प्रयोग नहीं — "
+        "यह आंतरिक पर्यवेक्षण संदेश है।"
+    )
+
+    court_name = (sam_row.get("court_name") or "").strip()
+    jdate = (sam_row.get("judgment_date") or "").strip()
+    accused = (sam_row.get("accused_name") or "").strip()
+    cnr = (sam_row.get("cnr") or "").strip()
+
+    judgment_lines = [
+        f"न्यायालय मामला / क्रमांक: {sam_row.get('case_id_court') or '—'}",
+    ]
+    if cnr:
+        judgment_lines.append(f"CNR: {cnr}")
+    if court_name:
+        judgment_lines.append(f"न्यायालय: {court_name}")
+    if jdate:
+        judgment_lines.append(f"निर्णय दिनांक: {jdate}")
+    if accused:
+        judgment_lines.append(f"अभियुक्त: {accused}")
+    judgment_lines.append(f"FIR / थाना / जिला: {fir} / {ps_case or '—'} / {dist_case or '—'}")
+
+    points = []
+    for i, r in enumerate(picked, 1):
+        title = r.get("title_hi") or r.get("title_en") or "—"
+        reason = r.get("description_hi") or ""
+        hint = (r.get("court_quote_hint") or "").strip()
+        pref = (r.get("court_paragraph_ref") or "").strip()
+        ev = " — ".join(x for x in (hint, pref) if x)
+        sug = (r.get("suggestion_hi") or "").strip()
+        if sug:
+            reason = (reason + "\nसुझित कार्रवाई: " + sug).strip()
+        cat = (r.get("category") or "").strip()
+        points.append(
+            {
+                "idx": i,
+                "samiksha_mode": True,
+                "code": str(r.get("code") or "—"),
+                "category": cat,
+                "title": _truncate(title, 400),
+                "outcome": "FAIL",
+                "ai_badge": False,
+                "reason": _truncate(reason, 950) if reason else "",
+                "evidence": _truncate(ev, 420) if ev else "",
+                "sop_n": "",
+            }
+        )
+
+    sig_uri = None
+    if signature_to_data_uri:
+        sig_uri = signature_to_data_uri(sig_path) if sig_path else None
+
+    return {
+        "org_label": _truncate(IAS_ORGANIZATION_LABEL, 200),
+        "date_str": datetime.now().strftime("%d-%m-%Y"),
+        "fir": fir,
+        "line_to": _truncate(line_to, 180),
+        "dist_line": dist_line,
+        "to_officer": _truncate(to_officer, 160) if to_officer else "",
+        "contact": _truncate(contact, 160) if contact else "",
+        "subject": subject,
+        "intro": intro,
+        "remarks": _truncate(remarks, 1200) if remarks else "",
+        "points": points,
+        "off_name": _truncate(off_name, 120),
+        "off_desig": _truncate(off_desig, 160),
+        "sig_data_uri": sig_uri,
+        "footer_note": "IAS — Samiksha supervisory memo (court-identified failures)",
+        "samiksha_mode": True,
+        "judgment_lines": judgment_lines,
         "_picked": picked,
         "_sig_path_file": sig_path,
     }
@@ -329,9 +468,15 @@ def _official_letter_fpdf_write(prep: dict, output_path: str) -> None:
     pdf.ln(1)
 
     for p in prep["points"]:
-        head = f"{p['idx']}. [SOP-{p['sop_n']}] {p['title']} — {p['outcome']}"
-        if p["ai_badge"]:
-            head += " (AI द्वितीय समीक्षा)"
+        if prep.get("samiksha_mode"):
+            cat = (p.get("category") or "").strip()
+            cc = (p.get("code") or "").strip()
+            tail = f" — {cat}" if cat else ""
+            head = f"{p['idx']}. [{cc}]{tail} {p['title']} — {p['outcome']}"
+        else:
+            head = f"{p['idx']}. [SOP-{p['sop_n']}] {p['title']} — {p['outcome']}"
+            if p["ai_badge"]:
+                head += " (AI द्वितीय समीक्षा)"
         pdf.hindi_multi_cell(0, 6, head, bold=True, size=10)
         if p["reason"]:
             pdf.hindi_multi_cell(0, 5, p["reason"], size=9)
@@ -367,9 +512,54 @@ def _official_letter_fpdf_write(prep: dict, output_path: str) -> None:
 
     pdf.ln(4)
     pdf.set_font("Helvetica", "I", 8)
-    pdf.cell(0, 6, "IAS — auto-generated supervisory memo", 0, 1, "C")
+    pdf.cell(0, 6, prep.get("footer_note") or "IAS — auto-generated supervisory memo", 0, 1, "C")
 
     pdf.output(output_path)
+
+
+def generate_samiksha_official_letter_pdf(
+    sam_row: dict,
+    letter: dict,
+    signing: Optional[dict] = None,
+    include_failure_ids: Optional[list] = None,
+    output_dir: str = "storage/reports",
+    filename: Optional[str] = None,
+    signature_image_path: Optional[str] = None,
+) -> str:
+    prep = prepare_samiksha_official_letter_bundle(
+        sam_row, letter, signing, include_failure_ids, signature_image_path
+    )
+    if prep is None:
+        return ""
+
+    _ensure_dir(output_dir)
+    sid = sam_row.get("id", "x")
+    if not filename:
+        filename = f"samiksha_official_letter_{sid}_{datetime.now():%Y%m%d_%H%M%S}.pdf"
+
+    engine = (IAS_LETTER_PDF_ENGINE or "auto").strip().lower()
+
+    if engine in ("auto", "html"):
+        try:
+            from .html_letter_pdf import write_official_letter_playwright_pdf
+
+            tmpl_prep = {k: v for k, v in prep.items() if not k.startswith("_")}
+            html_path = write_official_letter_playwright_pdf(tmpl_prep, output_dir, filename)
+            if html_path:
+                return html_path
+        except Exception as e:
+            logger.warning("Samiksha HTML letter PDF failed: %s", e)
+        if engine == "html":
+            logger.error("IAS_LETTER_PDF_ENGINE=html but Playwright PDF failed")
+            return ""
+
+    if not _HAS_FPDF2:
+        logger.error("FPDF2 not installed")
+        return ""
+
+    output_path = os.path.join(output_dir, filename)
+    _official_letter_fpdf_write(prep, output_path)
+    return output_path
 
 
 def generate_audit_official_letter_pdf(
@@ -447,10 +637,23 @@ def generate_samiksha_report_pdf(report_data: dict, output_dir: str = "storage/r
     pdf.ln(10)
     pdf.hindi_cell(0, 12, "समीक्षा - न्यायालय निर्णय विश्लेषण", ln=1, align="C", bold=True, size=16)
     pdf.ln(10)
-    pdf.hindi_cell(0, 8, f"Case ID: {report_data.get('case_id_court', 'N/A')}", ln=1, size=11)
+    pdf.hindi_cell(0, 8, f"Court case: {report_data.get('case_id_court', 'N/A')}", ln=1, size=11)
+    if report_data.get("cnr"):
+        pdf.hindi_cell(0, 8, f"CNR: {report_data.get('cnr')}", ln=1, size=11)
+    if report_data.get("court_name"):
+        pdf.hindi_cell(0, 8, f"Court: {report_data.get('court_name')}", ln=1, size=11)
+    if report_data.get("judge_name"):
+        pdf.hindi_cell(0, 8, f"Judge: {report_data.get('judge_name')}", ln=1, size=11)
     pdf.hindi_cell(0, 8, f"FIR: {report_data.get('fir_number', 'N/A')}", ln=1, size=11)
     pdf.hindi_cell(0, 8, f"PS: {report_data.get('police_station', 'N/A')}", ln=1, size=11)
     pdf.hindi_cell(0, 8, f"District: {report_data.get('district', 'N/A')}", ln=1, size=11)
+    if report_data.get("accused_name"):
+        pdf.hindi_cell(0, 8, f"Accused: {report_data.get('accused_name')}", ln=1, size=11)
+    if report_data.get("judgment_date"):
+        pdf.hindi_cell(0, 8, f"Decision date: {report_data.get('judgment_date')}", ln=1, size=11)
+    rb = report_data.get("risk_band") or ""
+    if rb:
+        pdf.hindi_cell(0, 8, f"Risk band: {rb}", ln=1, size=11)
     pdf.ln(5)
 
     verdict = report_data.get("verdict", "unknown")
@@ -488,17 +691,41 @@ def generate_samiksha_report_pdf(report_data: dict, output_dir: str = "storage/r
             else:
                 pdf.set_fill_color(240, 240, 240)
                 pdf.set_text_color(80, 80, 80)
+            cat = (f.get("category") or "").strip()
             title = f.get("title_hi", "")
-            pdf.hindi_cell(0, 8, f"{i}. [{f.get('code', '?')}] {title} [{sev.upper()}]",
-                          ln=1, bold=True, size=10, fill=True)
+            head = f"{i}. [{f.get('code', '?')}]"
+            if cat:
+                head += f" ({cat})"
+            head += f" [{sev.upper()}] — {title[:180]}"
+            pdf.hindi_cell(0, 8, head, ln=1, bold=True, size=10, fill=True)
             pdf.set_text_color(0, 0, 0)
-            desc = f.get("description_hi", "")
+            ten = (f.get("title_en") or "").strip()
+            if ten:
+                pdf.set_text_color(60, 60, 60)
+                pdf.hindi_multi_cell(0, 5, f"EN: {ten[:800]}", size=8)
+                pdf.set_text_color(0, 0, 0)
+            desc = (f.get("description_hi") or "").strip()
             if desc:
-                pdf.hindi_cell(0, 6, f"{desc[:250]}", ln=1, size=9)
-            cs = f.get("court_statement", "")
-            if cs:
+                pdf.hindi_multi_cell(0, 6, desc[:2000], size=9)
+            pref = (f.get("court_paragraph_ref") or "").strip()
+            hint = (f.get("court_quote_hint") or "").strip()
+            anchor = " — ".join(x for x in (hint, pref) if x)
+            if anchor:
                 pdf.set_text_color(0, 60, 120)
-                pdf.hindi_cell(0, 6, f"Court: \"{cs[:200]}\"", ln=1, size=8)
+                pdf.hindi_multi_cell(0, 5, f"अंश / संदर्भ: {anchor[:500]}", size=8)
+                pdf.set_text_color(0, 0, 0)
+            cs = (f.get("court_statement") or "").strip()
+            if cs and cs != anchor:
+                pdf.set_text_color(0, 60, 120)
+                pdf.hindi_multi_cell(0, 5, f"Court note: {cs[:400]}", size=8)
+                pdf.set_text_color(0, 0, 0)
+            actor = (f.get("responsible_actor") or "").strip()
+            if actor:
+                pdf.hindi_cell(0, 6, f"Responsible: {actor}", ln=1, size=8)
+            sug = (f.get("suggestion_hi") or "").strip()
+            if sug:
+                pdf.set_text_color(0, 90, 40)
+                pdf.hindi_multi_cell(0, 5, f"SOP / remediation: {sug[:600]}", size=8)
                 pdf.set_text_color(0, 0, 0)
             pdf.ln(4)
 

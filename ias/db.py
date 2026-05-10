@@ -112,6 +112,20 @@ def init_db():
         _add_col_if_missing(c, "audits", "ocr_quality", "TEXT DEFAULT 'unknown'", cols)
         sc_cols = [r[1] for r in c.execute("PRAGMA table_info(samiksha_cases)").fetchall()]
         _add_col_if_missing(c, "samiksha_cases", "area", "TEXT", sc_cols)
+        _add_col_if_missing(c, "samiksha_cases", "cnr", "TEXT", sc_cols)
+        _add_col_if_missing(c, "samiksha_cases", "court_name", "TEXT", sc_cols)
+        _add_col_if_missing(c, "samiksha_cases", "judge_name", "TEXT", sc_cols)
+        _add_col_if_missing(c, "samiksha_cases", "accused_name", "TEXT", sc_cols)
+        _add_col_if_missing(c, "samiksha_cases", "risk_band", "TEXT", sc_cols)
+
+        sf_cols = [r[1] for r in c.execute("PRAGMA table_info(samiksha_failures)").fetchall()]
+        _add_col_if_missing(c, "samiksha_failures", "title_en", "TEXT", sf_cols)
+        _add_col_if_missing(c, "samiksha_failures", "category", "TEXT", sf_cols)
+        _add_col_if_missing(c, "samiksha_failures", "court_paragraph_ref", "TEXT", sf_cols)
+        _add_col_if_missing(c, "samiksha_failures", "court_quote_hint", "TEXT", sf_cols)
+        _add_col_if_missing(c, "samiksha_failures", "responsible_actor", "TEXT", sf_cols)
+        _add_col_if_missing(c, "samiksha_failures", "suggestion_hi", "TEXT", sf_cols)
+        _add_col_if_missing(c, "samiksha_failures", "include_in_report", "INTEGER DEFAULT 1", sf_cols)
 
 def _add_col_if_missing(c, table: str, col: str, col_def: str, existing_cols: list[str]):
     """Add column to table if it doesn't exist (SQLite migration helper)."""
@@ -184,19 +198,58 @@ def delete_case(case_id: int) -> bool:
 def save_samiksha(report:SamikshaReport) -> int:
     now = datetime.now().isoformat()
     with _conn() as c:
-        cur = c.execute("""INSERT INTO samiksha_cases(case_id_court,fir_number,
+        cur = c.execute(
+            """INSERT INTO samiksha_cases(case_id_court,fir_number,
             police_station,district,area,io_name,verdict,judgment_date,
+            cnr,court_name,judge_name,accused_name,risk_band,
             draft_mail_hi,draft_mail_en,created_at)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
-            (report.case_id_court, report.fir_number, report.police_station,
-             report.district, report.area, report.io_name, report.verdict,
-             report.judgment_date, report.draft_mail_hi, report.draft_mail_en, now))
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                report.case_id_court,
+                report.fir_number,
+                report.police_station,
+                report.district,
+                report.area,
+                report.io_name,
+                report.verdict,
+                report.judgment_date,
+                report.cnr,
+                report.court_name,
+                report.judge_name,
+                report.accused_name,
+                report.risk_band,
+                report.draft_mail_hi,
+                report.draft_mail_en,
+                now,
+            ),
+        )
         sid = cur.lastrowid
         if report.failures:
-            c.executemany("""INSERT INTO samiksha_failures(samiksha_id,code,severity,
-                title_hi,description_hi,court_statement) VALUES(?,?,?,?,?,?)""",
-                [(sid,f.code,f.severity,f.title_hi,f.description_hi,f.court_statement)
-                 for f in report.failures])
+            c.executemany(
+                """INSERT INTO samiksha_failures(samiksha_id,code,severity,
+                title_hi,title_en,description_hi,court_statement,category,
+                court_paragraph_ref,court_quote_hint,responsible_actor,suggestion_hi,
+                include_in_report)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                [
+                    (
+                        sid,
+                        f.code,
+                        f.severity,
+                        f.title_hi,
+                        f.title_en,
+                        f.description_hi,
+                        f.court_statement,
+                        f.category,
+                        f.court_paragraph_ref,
+                        f.court_quote_hint,
+                        f.responsible_actor,
+                        f.suggestion_hi or "",
+                        1 if f.include_in_report else 0,
+                    )
+                    for f in report.failures
+                ],
+            )
         # update patterns
         for f in report.failures:
             pid = f"pat_{f.code}_{report.district or 'unknown'}"
@@ -214,7 +267,15 @@ def save_samiksha(report:SamikshaReport) -> int:
 
 def list_samiksha(limit:int=50) -> list[dict]:
     with _conn() as c:
-        rows = c.execute("SELECT * FROM samiksha_cases ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
+        rows = c.execute(
+            """
+            SELECT sc.*,
+              (SELECT COUNT(*) FROM samiksha_failures sf WHERE sf.samiksha_id = sc.id) AS failures_count
+            FROM samiksha_cases sc
+            ORDER BY sc.created_at DESC LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
         return [dict(r) for r in rows]
 
 def get_samiksha(sid:int) -> Optional[dict]:
@@ -231,6 +292,38 @@ def get_patterns(min_count:int=2) -> list[dict]:
         rows = c.execute("""SELECT * FROM samiksha_patterns WHERE occurrence_count>=?
             ORDER BY occurrence_count DESC""", (min_count,)).fetchall()
         return [dict(r) for r in rows]
+
+
+def get_samiksha_failure_patterns_grouped() -> dict:
+    """
+    Aggregate failure_code frequencies across Samiksha rows, grouped by category.
+    Used for pattern dashboard (P1).
+    """
+    with _conn() as c:
+        rows = c.execute(
+            """
+            SELECT COALESCE(NULLIF(TRIM(category), ''), 'Unknown') AS category,
+                   TRIM(code) AS code,
+                   COUNT(*) AS cnt
+            FROM samiksha_failures
+            GROUP BY category, code
+            ORDER BY cnt DESC
+            """
+        ).fetchall()
+    by_cat: dict[str, list[dict]] = {}
+    for r in rows:
+        d = dict(r)
+        cat = d["category"]
+        by_cat.setdefault(cat, []).append({"code": d["code"], "count": d["cnt"]})
+    return {"by_category": by_cat, "rows": [dict(x) for x in rows]}
+
+
+def delete_samiksha(sid: int) -> bool:
+    """Remove Samiksha case and its failure rows."""
+    with _conn() as c:
+        c.execute("DELETE FROM samiksha_failures WHERE samiksha_id=?", (sid,))
+        cur = c.execute("DELETE FROM samiksha_cases WHERE id=?", (sid,))
+        return cur.rowcount > 0
 
 def get_district_ranking() -> list[dict]:
     with _conn() as c:

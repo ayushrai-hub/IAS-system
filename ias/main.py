@@ -15,10 +15,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from . import config as app_config
-from .config import BASE_DIR, validate_config
+from .config import BASE_DIR, validate_config, SARVAM_API_SUBSCRIPTION_KEY
 from .db import (init_db, list_cases, get_case, get_results_for_case, delete_case,
                 list_samiksha, get_samiksha, get_patterns,
                 get_district_ranking, get_officer_ranking, get_samiksha_station_ranking,
+                delete_samiksha, get_samiksha_failure_patterns_grouped,
                 log_action)
 from .graph import run_audit
 from .ocr import run_ocr, _stored_filename, file_hash
@@ -65,6 +66,12 @@ class LetterPdfSigning(BaseModel):
 
 class OfficialLetterPdfRequest(BaseModel):
     include_check_ids: list[str]
+    letter: LetterPdfLetter = Field(default_factory=LetterPdfLetter)
+    signing_officer: LetterPdfSigning = Field(default_factory=LetterPdfSigning)
+
+
+class SamikshaOfficialLetterPdfRequest(BaseModel):
+    include_failure_ids: list[int]
     letter: LetterPdfLetter = Field(default_factory=LetterPdfLetter)
     signing_officer: LetterPdfSigning = Field(default_factory=LetterPdfSigning)
 
@@ -283,6 +290,45 @@ def download_audit_official_letter_pdf(case_id: int, body: OfficialLetterPdfRequ
     )
 
 
+@app.post("/api/reports/samiksha/{sid}/official-letter-pdf")
+def download_samiksha_official_letter_pdf(sid: int, body: SamikshaOfficialLetterPdfRequest):
+    """Supervisory memo from Samiksha — only supervisor-selected failure row ids."""
+    from .report_generator import generate_samiksha_official_letter_pdf
+
+    if not body.include_failure_ids:
+        raise HTTPException(400, "include_failure_ids must include at least one failure row id")
+
+    row = get_samiksha(sid)
+    if not row:
+        raise HTTPException(404, "Samiksha report not found")
+
+    known = {int(f["id"]) for f in (row.get("failures") or []) if f.get("id") is not None}
+    missing = [x for x in body.include_failure_ids if int(x) not in known]
+    if missing:
+        raise HTTPException(
+            400,
+            f"Unknown failure id(s) for this Samiksha case: {missing[:8]}",
+        )
+
+    letter_d = body.letter.model_dump()
+    signing_d = body.signing_officer.model_dump()
+
+    pdf_path = generate_samiksha_official_letter_pdf(
+        row,
+        letter_d,
+        signing_d,
+        include_failure_ids=body.include_failure_ids,
+        filename=f"samiksha_official_letter_{sid}.pdf",
+    )
+    if not pdf_path:
+        raise HTTPException(500, "Official letter PDF generation failed")
+    return FileResponse(
+        pdf_path,
+        media_type="application/pdf",
+        filename=f"IAS_samiksha_letter_{sid}.pdf",
+    )
+
+
 @app.post("/api/generate-hindi-report")
 async def generate_hindi_report(payload: dict = Body(...)):
     """
@@ -359,13 +405,93 @@ async def generate_hindi_report(payload: dict = Body(...)):
     except Exception as e:
         import traceback; traceback.print_exc()
         raise HTTPException(500, f"Failed to generate Hindi report: {e}")
+
+
+@app.post("/api/generate-hindi-samiksha-report")
+async def generate_hindi_samiksha_report(payload: dict = Body(...)):
+    """
+    Hindi Samiksha DOCX — same Word layout as audit report (Mangal, meta table, bullets).
+    Requires non-empty ``selected_failures`` (supervisor-ticked rows from judgment analysis).
+    """
+    import re
+    import subprocess
+    import json
+
+    selected = payload.get("selected_failures")
+    if selected is None:
+        selected = []
+    if not isinstance(selected, list):
+        raise HTTPException(
+            status_code=400,
+            detail="selected_failures must be a JSON array (may be empty for metadata-only DOCX).",
+        )
+
+    def _safe_fn_part(val: object) -> str:
+        s = str(val or "").strip()
+        if not s:
+            return "unknown"
+        cleaned = re.sub(r"[^\w\-\.]", "_", s)[:60]
+        return cleaned or "unknown"
+
+    fir_part = _safe_fn_part(payload.get("fir") or payload.get("case_id_court"))
+    date_part = datetime.now().strftime("%Y-%m-%d")
+    download_filename = f"IAS_Samiksha_Report_{fir_part}_{date_part}.docx"
+
+    repo_root = BASE_DIR
+    output_dir = repo_root / "storage" / "reports"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_filename = f"hindi_samiksha_report_{uuid.uuid4().hex[:12]}.docx"
+    output_abs = (output_dir / output_filename).resolve()
+
+    req_data = dict(payload)
+    req_data["outputPath"] = str(output_abs)
+
+    script_path = repo_root / "hindi_report" / "generateHindiSamikshaReport.js"
+    if not script_path.exists():
+        raise HTTPException(500, f"Generator script not found at {script_path}")
+
+    try:
+        proc = subprocess.run(
+            ["node", str(script_path)],
+            input=json.dumps(req_data, ensure_ascii=False),
+            capture_output=True,
+            text=True,
+            timeout=60,
+            cwd=str(script_path.parent),
+        )
+        if proc.returncode != 0:
+            error_msg = proc.stderr.strip() or proc.stdout.strip() or "Unknown error"
+            raise HTTPException(500, f"Samiksha DOCX generation failed: {error_msg}")
+        if not output_abs.exists():
+            raise HTTPException(500, "DOCX file was not created")
+        return FileResponse(
+            str(output_abs),
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            filename=download_filename,
+        )
+    except subprocess.TimeoutExpired:
+        raise HTTPException(500, "Samiksha DOCX generation timed out")
+    except FileNotFoundError:
+        raise HTTPException(500, "Node.js not found. Ensure node is installed.")
+    except HTTPException:
+        raise
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(500, f"Failed to generate Samiksha Hindi report: {e}")
+
+
 # ── SAMIKSHA ─────────────────────────────────────────────────
+JUDGMENT_PASTE_MAX_CHARS = 400_000
+
+
 @app.post("/api/samiksha")
 async def samiksha_upload(
     file:UploadFile=File(...),
     lang:str=Form("hi"),
     generate_mail:str=Form("false"),
     area:str=Form(None),
+    judgment_paste: str = Form(None),
 ):
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(400,"Only PDF files accepted")
@@ -403,19 +529,87 @@ async def samiksha_upload(
             raise HTTPException(400, f"Upload rejected by scanner: {scan_detail}")
 
         ocr_result = run_ocr(str(pdf_path), original_filename=safe_name, audit_folder=str(audit_folder))
-        clean_text = (ocr_result.get("clean_text") or "").strip()
+        ocr_clean_base = (ocr_result.get("clean_text") or "").strip()
+        paste_raw = (judgment_paste or "").strip()
+        if len(paste_raw) > JUDGMENT_PASTE_MAX_CHARS:
+            raise HTTPException(
+                400,
+                f"Pasted judgment text too long (max {JUDGMENT_PASTE_MAX_CHARS} characters).",
+            )
+
+        if paste_raw:
+            sep = (
+                "\n\n——— [न्यायालय निर्णय — पूरक पाठ / supplementary pasted judgment] ———\n\n"
+            )
+            clean_text = (
+                (ocr_clean_base + sep + paste_raw).strip() if ocr_clean_base else paste_raw
+            )
+        else:
+            clean_text = ocr_clean_base
+
+        pdf_text_chars = len(ocr_clean_base)
+        paste_len = len(paste_raw)
+        paste_substantial = paste_len >= 80
 
         ocr_warning = None
         partial_analysis = False
 
-        if len(clean_text) < 80:
+        if len(clean_text) < 20:
+            partial_analysis = True
+            ocr_warning = (
+                "Not enough text for AI analysis (PDF + optional paste under 20 characters). "
+                "Paste the operative judgment (especially निर्णय section) in **नई समीक्षा** "
+                "under the PDF upload, or configure OCR (SARVAM_API_SUBSCRIPTION_KEY for scans)."
+                "\n\nविश्लेषण हेतु अपर्याप्त पाठ। निर्णय अंश नीचे चिपकाएँ या Sarvam OCR सेट करें।"
+            )
+        elif pdf_text_chars < 80 and paste_substantial and len(clean_text) >= 80:
+            partial_analysis = False
+            ocr_warning = (
+                "PDF text extraction was weak or empty; AI analysis used the judgment excerpt you pasted "
+                "with the upload (नई समीक्षा)."
+                "\n\nपीडीएफ से पाठ कम/खाली था; विश्लेषण आपके चिपकाए गए निर्णय अंश पर चला।"
+            )
+        elif len(clean_text) < 80:
+            partial_analysis = True
+            ocr_warning = (
+                "Very little text for analysis; court findings and metadata may be incomplete. "
+                "Paste the judgment operative portion below the upload, use a higher-resolution scan, "
+                "or confirm SARVAM_API_SUBSCRIPTION_KEY."
+                "\n\nपाठ बहुत कम — निर्णय अंश चिपकाएँ या बेहतर स्कैन / Sarvam कुंजी जाँचें।"
+            )
+            if not (SARVAM_API_SUBSCRIPTION_KEY or "").strip():
+                ocr_warning += (
+                    "\n\nSarvam API key missing (SARVAM_API_SUBSCRIPTION_KEY). "
+                    "Scanned judgment PDFs need Sarvam Document Intelligence when no text layer exists."
+                    "\n\nSarvam कुंजी सेट नहीं — यदि PDF में टेक्स्ट लेयर नहीं है तो Sarvam OCR आवश्यक है।"
+                )
+        elif pdf_text_chars < 80:
             partial_analysis = True
             ocr_warning = (
                 "Very little text was extracted from this PDF (OCR). "
                 "Court findings and metadata may be incomplete. "
-                "Use a higher-resolution scan, confirm SARVAM_API_SUBSCRIPTION_KEY, "
-                "or try another PDF export."
+                "Paste judgment text below the upload or try another PDF export."
+                "\n\nपीडीएफ OCR से पाठ बहुत कम — निर्णय अंश चिपकाएँ या अन्य PDF आज़माएँ।"
             )
+            if not (SARVAM_API_SUBSCRIPTION_KEY or "").strip():
+                ocr_warning += (
+                    "\n\nSarvam API key missing (SARVAM_API_SUBSCRIPTION_KEY). "
+                    "Scanned judgment PDFs need Sarvam Document Intelligence when no text layer exists."
+                    "\n\nSarvam कुंजी सेट नहीं — यदि PDF में टेक्स्ट लेयर नहीं है तो Sarvam OCR आवश्यक है।"
+                )
+
+        qm = ocr_result.get("quality_metrics") or {}
+        hi_ratio = float(qm.get("hindi_char_ratio") or 0)
+        if pdf_text_chars >= 200 and hi_ratio < 0.035:
+            hint_hi = (
+                "न्यायालय निर्णय (हिंदी) OCR: देवनागरी अनुपात निम्न है। "
+                "आलोचनात्मक अंश अधूरे हो सकते हैं — उच्च DPI स्कैन अनुशंसित।"
+            )
+            hint_en = (
+                "Judgment Hindi OCR: low Devanagari ratio in extracted text; "
+                "court criticism passages may be incomplete — prefer a higher-DPI scan."
+            )
+            ocr_warning = (ocr_warning + "\n\n" if ocr_warning else "") + hint_hi + "\n" + hint_en
 
         # Save OCR quality to database
         audit.ocr_quality = ocr_result.get("quality", "unknown")
@@ -431,6 +625,32 @@ async def samiksha_upload(
         if area and str(area).strip():
             report.area = str(area).strip()
         sid = save_samiksha(report)
+
+        try:
+            ai_blob = {
+                "samiksha_id": sid,
+                "audit_id": audit.id,
+                "structured_ai_raw": report.structured_ai_raw,
+                "failures": [f.model_dump(mode="json") for f in report.failures],
+                "metadata": {
+                    "case_id_court": report.case_id_court,
+                    "cnr": report.cnr,
+                    "court_name": report.court_name,
+                    "judge_name": report.judge_name,
+                    "accused_name": report.accused_name,
+                    "judgment_date": report.judgment_date,
+                    "fir_number": report.fir_number,
+                    "police_station": report.police_station,
+                    "district": report.district,
+                    "risk_band": report.risk_band,
+                },
+            }
+            (audit_folder / "samiksha_ai.json").write_text(
+                json.dumps(ai_blob, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+        except Exception as e:
+            log_action("report", "WARN", f"samiksha_ai.json: {e}")
 
         # Generate PDF report
         pdf_report_path = None
@@ -450,16 +670,34 @@ async def samiksha_upload(
         audit.status = "completed"
         db.commit()
 
-        result = report.model_dump(mode="json")
+        stored = get_samiksha(sid)
+        result = dict(stored) if stored else {}
+        fails = []
+        for f in result.get("failures") or []:
+            fd = dict(f)
+            if "include_in_report" in fd:
+                fd["include_in_report"] = bool(fd["include_in_report"])
+            fails.append(fd)
+        result["failures"] = fails
         result["samiksha_id"] = sid
         result["audit_id"] = audit.id
         result["pdf_report_path"] = pdf_report_path
         result["ocr_quality"] = ocr_result.get("quality", "unknown")
         result["ocr_quality_reason"] = ocr_result.get("quality_reason", "unknown")
+        result["ocr_quality_metrics"] = qm
         result["ocr_used"] = ocr_result.get("ocr_used", False)
         result["ocr_char_count"] = len(clean_text)
+        result["pdf_text_char_count"] = pdf_text_chars
+        result["judgment_paste_chars"] = paste_len
+        result["judgment_paste_used"] = bool(paste_raw)
         result["ocr_warning"] = ocr_warning
         result["partial_analysis"] = partial_analysis
+        result["draft_mail_hi"] = report.draft_mail_hi
+        result["draft_mail_en"] = report.draft_mail_en
+        result["confidence_score"] = report.confidence_score
+        result["sop_failure_mapping"] = report.sop_failure_mapping
+        result["structured_ai_raw"] = report.structured_ai_raw
+        result["failures_count"] = len(fails)
         return result
     except HTTPException:
         db.rollback()
@@ -479,11 +717,33 @@ def samiksha_list(limit:int=50):
 def samiksha_detail(sid:int):
     s = get_samiksha(sid)
     if not s: raise HTTPException(404,"Samiksha report not found")
+    fails_norm = []
+    for f in s.get("failures") or []:
+        fd = dict(f)
+        fd["include_in_report"] = bool(fd.get("include_in_report", 1))
+        fails_norm.append(fd)
+    s["failures"] = fails_norm
+    s["failures_count"] = len(fails_norm)
+    s["samiksha_id"] = sid
     return s
+
+
+@app.delete("/api/samiksha/{sid}")
+def samiksha_delete(sid: int):
+    if not delete_samiksha(sid):
+        raise HTTPException(404, "Samiksha report not found")
+    return {"ok": True}
+
 
 @app.get("/api/patterns")
 def patterns(min_count:int=2):
     return {"patterns": get_patterns(min_count)}
+
+
+@app.get("/api/samiksha/patterns/by-category")
+def samiksha_patterns_by_category():
+    """Failure_code frequencies grouped by category (all Samiksha cases)."""
+    return get_samiksha_failure_patterns_grouped()
 
 @app.get("/api/ranking")
 def ranking():

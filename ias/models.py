@@ -94,6 +94,12 @@ class SamikshaFailure(BaseModel):
     ai_confirmed:     bool          = False
     ai_confidence:    float         = 0.0
     mapped_sop_ids:   list[str]     = Field(default_factory=list)  # SOP check IDs mapped
+    category:                 Optional[str] = None
+    court_paragraph_ref:      Optional[str] = None
+    court_quote_hint:         Optional[str] = None
+    responsible_actor:        Optional[str] = None
+    suggestion_hi:            str           = ""
+    include_in_report:        bool          = True
 
 class SamikshaReport(BaseModel):
     samiksha_id:           Optional[int] = None
@@ -105,6 +111,11 @@ class SamikshaReport(BaseModel):
     io_name:               Optional[str] = None
     verdict:               str           = "acquittal"
     judgment_date:         Optional[str] = None
+    cnr:                   Optional[str] = None
+    court_name:            Optional[str] = None
+    judge_name:            Optional[str] = None
+    accused_name:          Optional[str] = None
+    risk_band:             Optional[str] = None  # RED | AMBER | GREEN
     failures:              list[SamikshaFailure] = Field(default_factory=list)
     failures_count:        int           = 0
     draft_mail_hi:         Optional[str] = None
@@ -113,6 +124,7 @@ class SamikshaReport(BaseModel):
     ocr_quality_metrics:   Optional[dict] = None
     confidence_score:      float         = 0.0
     sop_failure_mapping:   list[dict]    = Field(default_factory=list)
+    structured_ai_raw:     list[dict]    = Field(default_factory=list)
 
 class AuditReport(BaseModel):
     case_id:               int

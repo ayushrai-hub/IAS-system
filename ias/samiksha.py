@@ -22,7 +22,18 @@ from .judgment_analyzer import (
     _calculate_confidence,
     generate_draft_mail,
 )
+from .samiksha_ai_pass import extract_judgment_failures_structured
 from .report_pdf import generate_samiksha_pdf
+
+
+def compute_samiksha_risk_band(failures: list[SamikshaFailure]) -> str:
+    """RED if any Critical-severity finding; else AMBER if any High; else GREEN."""
+    if any(f.severity == "critical" for f in failures):
+        return "RED"
+    if any(f.severity == "major" for f in failures):
+        return "AMBER"
+    return "GREEN"
+
 
 with open(SOP_JSON, encoding="utf-8") as f:
     _DB = json.load(f)
@@ -126,6 +137,8 @@ def run_samiksha(clean_text:str, lang:str="hi",
                 io_name="", judgment_date="", verdict="",
                 case_id_court="", failures=[], failures_count=0,
                 draft_mail_hi="", draft_mail_en="",
+                risk_band="GREEN",
+                structured_ai_raw=[],
             )
 
         if ocr_quality == "poor":
@@ -134,21 +147,23 @@ def run_samiksha(clean_text:str, lang:str="hi",
         # Step 1: Extract metadata using AI (from judgment_analyzer)
         meta = extract_metadata(clean_text)
 
-        # Step 2: Extract court reasoning using chain-of-thought
-        reasoning = extract_court_reasoning(clean_text)
+        # Step 2: Primary structured AI pass (court-articulated failures)
+        failures, structured_raw = extract_judgment_failures_structured(clean_text)
+        reasoning = ""
 
-        # Step 3: Rule-based failure matching
-        rule_matches = _rule_based_matches(reasoning)
-
-        # Step 4: AI confirmation of failures
-        failures = _ai_confirm_failures(reasoning, rule_matches, meta)
-
-        # Step 4b: Generative extraction when catalogue phrases miss court wording
+        # Step 3–4: Legacy pipeline when structured extraction returns nothing
         if not failures:
-            failures = extract_failures_llm_from_judgment(clean_text)
+            reasoning = extract_court_reasoning(clean_text)
+            rule_matches = _rule_based_matches(reasoning)
+            failures = _ai_confirm_failures(reasoning, rule_matches, meta)
+            if not failures:
+                failures = extract_failures_llm_from_judgment(clean_text)
+            structured_raw = []
+
+        reasoning_text = reasoning if reasoning else clean_text[:16000]
 
         # Step 5: Calculate confidence
-        confidence = _calculate_confidence(failures, reasoning, ocr_quality)
+        confidence = _calculate_confidence(failures, reasoning_text, ocr_quality)
 
         # Step 6: Build SOP failure mapping
         sop_mapping = _build_sop_failure_mapping(failures)
@@ -163,14 +178,20 @@ def run_samiksha(clean_text:str, lang:str="hi",
         log_action("samiksha","OK",
                    f"failures={len(failures)} conf={confidence:.2f} mail={'yes' if generate_mail else 'no'}")
 
+        verdict_raw = meta.get("verdict") or "acquittal"
         report = SamikshaReport(
             fir_number=meta.get("fir_number"),
             police_station=meta.get("police_station"),
             district=meta.get("district"),
             io_name=meta.get("io_name"),
             judgment_date=meta.get("judgment_date"),
-            verdict=meta.get("verdict"),
+            verdict=verdict_raw if isinstance(verdict_raw, str) else str(verdict_raw),
             case_id_court=meta.get("case_id_court"),
+            cnr=meta.get("cnr"),
+            court_name=meta.get("court_name"),
+            judge_name=meta.get("judge_name"),
+            accused_name=meta.get("accused_name"),
+            risk_band=compute_samiksha_risk_band(failures),
             failures=failures,
             failures_count=len(failures),
             draft_mail_hi=draft_hi,
@@ -178,6 +199,7 @@ def run_samiksha(clean_text:str, lang:str="hi",
             ocr_quality_metrics=ocr_quality_metrics,
             confidence_score=confidence,
             sop_failure_mapping=sop_mapping,
+            structured_ai_raw=structured_raw or [],
         )
 
         # Generate PDF report as side effect
@@ -198,4 +220,6 @@ def run_samiksha(clean_text:str, lang:str="hi",
             io_name="", judgment_date="", verdict="",
             case_id_court="", failures=[], failures_count=0,
             draft_mail_hi="", draft_mail_en="",
+            risk_band="GREEN",
+            structured_ai_raw=[],
         )

@@ -182,6 +182,24 @@ def _regex_metadata_hints(text: str) -> dict:
             out["judgment_date"] = m.group(1).strip()
             break
 
+    m = re.search(
+        r"C\s*N\s*R[^\w]{0,30}([A-Za-z]{2}\s*\d{2}-\d{4}-\d{4}-\d{3}-\d{3}-\d{3}-\d{3})",
+        text[:12000],
+        re.I,
+    )
+    if m:
+        out["cnr"] = re.sub(r"\s+", "", m.group(1).strip())
+
+    m = re.search(
+        r"(?:Court\s*of|न्यायालया\s*(?:के\s*)?(?:माननीय)|के\s*माननीय)[^\n]{0,80}?(\n[^\n]{3,120})?",
+        text[:6000],
+        re.I,
+    )
+    if m:
+        frag = (m.group(0) or "").strip()
+        if len(frag) > 12:
+            out["court_name_hint"] = frag[:200]
+
     low = text.lower()
     if any(k in text for k in ("दोषमुक्त", "बरी कर", "बरी किया", "रीक्षा से बरी")) or "acquittal" in low:
         out["verdict"] = "acquittal"
@@ -209,12 +227,16 @@ def extract_metadata(text: str) -> dict:
         user = (
             "Extract the following metadata from this Indian court judgment:\n"
             '{\n'
-            '  "case_id_court": "court case number (e.g., Criminal Appeal No. XX/YYYY)",\n'
+            '  "case_id_court": "court case number (e.g., Sessions Case No. XX/YYYY)",\n'
+            '  "cnr": "CNR number if stated",\n'
+            '  "court_name": "name/designation of the court",\n'
+            '  "judge_name": "presiding judge name",\n'
             '  "fir_number": "FIR number (e.g., FIR No. XX/YYYY)",\n'
             '  "police_station": "police station name",\n'
             '  "district": "district name",\n'
             '  "io_name": "investigating officer name",\n'
-            '  "judgment_date": "judgment date",\n'
+            '  "accused_name": "primary accused name(s), comma-separated if multiple",\n'
+            '  "judgment_date": "judgment / decision date",\n'
             '  "verdict": "acquittal or conviction"\n'
             '}\n\n'
             f'TEXT:\n"""\n{chunk}\n"""'
@@ -227,18 +249,22 @@ def extract_metadata(text: str) -> dict:
     # Merge: take first non-null value for each field
     merged = {}
     for meta in all_metadata:
-        for key in ["case_id_court", "fir_number", "police_station",
-                     "district", "io_name", "judgment_date", "verdict"]:
+        for key in ["case_id_court", "cnr", "court_name", "judge_name", "fir_number",
+                     "police_station", "district", "io_name", "accused_name",
+                     "judgment_date", "verdict"]:
             if key not in merged or not merged.get(key):
                 val = meta.get(key)
                 if val and str(val).strip() and str(val).strip().lower() != "null":
                     merged[key] = val
 
     hints = _regex_metadata_hints(text)
-    for key in ["case_id_court", "fir_number", "police_station",
+    for key in ["case_id_court", "cnr", "fir_number", "police_station",
                 "district", "io_name", "judgment_date", "verdict"]:
         if not merged.get(key) and hints.get(key):
             merged[key] = hints[key]
+
+    if not merged.get("court_name") and hints.get("court_name_hint"):
+        merged["court_name"] = hints["court_name_hint"]
 
     return merged
 

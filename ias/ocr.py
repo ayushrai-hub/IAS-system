@@ -353,6 +353,38 @@ def get_document_type_estimate(doc: fitz.Document) -> dict:
     }
 
 
+def _pymupdf_aggregate_text(path: str) -> str:
+    """
+    Extract all page text via PyMuPDF. Used when Sarvam is unavailable, fails,
+    or returns empty — many PDFs still have a usable (partial) text layer.
+    """
+    try:
+        doc = fitz.open(path)
+        parts: list[str] = []
+        for page in doc:
+            t = (page.get_text() or "").strip()
+            if len(t) < 8:
+                td = page.get_text("dict") or {}
+                lines_out: list[str] = []
+                for block in td.get("blocks") or []:
+                    if block.get("type") != 0:
+                        continue
+                    for line in block.get("lines") or []:
+                        seg = "".join(
+                            (s.get("text") or "") for s in (line.get("spans") or [])
+                        )
+                        if seg.strip():
+                            lines_out.append(seg.strip())
+                t = "\n".join(lines_out)
+            if t:
+                parts.append(t)
+        doc.close()
+        return "\n\n".join(parts).strip()
+    except Exception as e:
+        log_action("ocr", "WARN", f"PyMuPDF aggregate text failed: {e}")
+        return ""
+
+
 def _normalize(text: str) -> str:
     """Comprehensive text normalization with expanded corrections."""
     text = text.replace("\f", "\n").replace("\r", "\n")
@@ -602,6 +634,18 @@ def run_ocr(file_path: str, original_filename: str = "document.pdf",
                 log_action("ocr", "INFO", "Sarvam replaced weak native extraction")
         except Exception as e:
             log_action("ocr", "WARN", f"Sarvam fallback after native PDF: {e}")
+
+    # Step 2c: If transcript is still nearly empty, merge longest of Sarvam vs PyMuPDF
+    # (scanned PDFs with no API key, Sarvam outage, or useless cloud output).
+    native_agg = _pymupdf_aggregate_text(file_path)
+    if len(native_agg.strip()) > len(text.strip()):
+        text = native_agg
+        ocr_used = False
+        log_action(
+            "ocr",
+            "INFO",
+            f"Using PyMuPDF text layer ({len(native_agg)} chars); cloud OCR transcript shorter or empty",
+        )
 
     # Step 3: Normalize and clean
     clean = _normalize(text)

@@ -113,6 +113,14 @@
 
   <div class="subject">{{ subject | e }}</div>
 
+  {% if judgment_lines and judgment_lines|length > 0 %}
+  <div class="block meta">
+    {% for line in judgment_lines %}
+    <div>{{ line | e }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   <div class="block intro">{{ intro | e }}</div>
 
   {% if remarks %}
@@ -126,8 +134,12 @@
   <ol class="points">
     {% for p in points %}
     <li>
+      {% if samiksha_mode %}
+      <span class="pt-title">{{ p.idx }}. [{{ p.code | e }}]{% if p.category %} — {{ p.category | e }}{% endif %} {{ p.title | e }} — {{ p.outcome | e }}</span>
+      {% else %}
       <span class="pt-title">{{ p.idx }}. [SOP-{{ p.sop_n }}] {{ p.title | e }} — {{ p.outcome | e }}</span>
       {% if p.ai_badge %}<span class="pt-ai">AI द्वितीय समीक्षा</span>{% endif %}
+      {% endif %}
       {% if p.reason %}<div class="pt-reason">{{ p.reason | e }}</div>{% endif %}
       {% if p.evidence %}<div class="pt-evidence">साक्ष्य अंश: {{ p.evidence | e }}</div>{% endif %}
     </li>
