@@ -2,8 +2,8 @@ import json, sqlite3, hashlib
 from contextlib import contextmanager
 from datetime import datetime
 from typing import Optional
-from config import DB_PATH
-from models import CaseMetadata, CheckResult, AuditReport, SamikshaReport, SamikshaFailure, Base, Audit
+from .config import DB_PATH
+from .models import CaseMetadata, CheckResult, AuditReport, SamikshaReport, SamikshaFailure, Base, Audit
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
@@ -53,10 +53,25 @@ def init_db():
             created_at TEXT,
             FOREIGN KEY(case_id) REFERENCES cases(id) ON DELETE CASCADE
         );
+        CREATE TABLE IF NOT EXISTS audits(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            original_filename TEXT,
+            stored_filename TEXT,
+            audit_folder TEXT,
+            upload_time TEXT,
+            status TEXT DEFAULT 'processing',
+            ocr_quality TEXT DEFAULT 'unknown',
+            ocr_quality_score REAL DEFAULT 0.0,
+            ocr_warning TEXT,
+            partial_analysis INTEGER DEFAULT 0,
+            is_scanned INTEGER DEFAULT 0,
+            extracted_text_length INTEGER DEFAULT 0
+        );
         CREATE TABLE IF NOT EXISTS samiksha_cases(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             case_id_court TEXT, fir_number TEXT,
-            police_station TEXT, district TEXT, io_name TEXT,
+            police_station TEXT, district TEXT, area TEXT,
+            io_name TEXT,
             verdict TEXT, judgment_date TEXT,
             draft_mail_hi TEXT, draft_mail_en TEXT,
             created_at TEXT
@@ -85,6 +100,27 @@ def init_db():
         CREATE INDEX IF NOT EXISTS idx_results_outcome ON results(outcome);
         CREATE INDEX IF NOT EXISTS idx_cases_district ON cases(district);
         """)
+        # Migration: add missing columns to existing audits table if needed
+        cols = [r[1] for r in c.execute("PRAGMA table_info(audits)").fetchall()]
+        _add_col_if_missing(c, "audits", "ocr_quality_score", "REAL DEFAULT 0.0", cols)
+        _add_col_if_missing(c, "audits", "ocr_warning", "TEXT", cols)
+        _add_col_if_missing(c, "audits", "partial_analysis", "INTEGER DEFAULT 0", cols)
+        _add_col_if_missing(c, "audits", "is_scanned", "INTEGER DEFAULT 0", cols)
+        _add_col_if_missing(c, "audits", "extracted_text_length", "INTEGER DEFAULT 0", cols)
+        _add_col_if_missing(c, "audits", "audit_folder", "TEXT", cols)
+        _add_col_if_missing(c, "audits", "upload_time", "TEXT", cols)
+        _add_col_if_missing(c, "audits", "ocr_quality", "TEXT DEFAULT 'unknown'", cols)
+        sc_cols = [r[1] for r in c.execute("PRAGMA table_info(samiksha_cases)").fetchall()]
+        _add_col_if_missing(c, "samiksha_cases", "area", "TEXT", sc_cols)
+
+def _add_col_if_missing(c, table: str, col: str, col_def: str, existing_cols: list[str]):
+    """Add column to table if it doesn't exist (SQLite migration helper)."""
+    if col not in existing_cols:
+        try:
+            c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {col_def}")
+            log_action("db", "MIGRATE", f"Added column {table}.{col}")
+        except Exception as e:
+            log_action("db", "WARN", f"Migration {table}.{col}: {e}")
 
 def log_action(node:str, status:str, detail:str="", case_id:Optional[int]=None, time_taken:float=0.0):
     with _conn() as c:
@@ -139,15 +175,21 @@ def list_cases(limit:int=50) -> list[dict]:
         rows = c.execute("SELECT * FROM cases ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
         return [dict(r) for r in rows]
 
+def delete_case(case_id: int) -> bool:
+    """Remove case row; results CASCADE delete (SQLite FK)."""
+    with _conn() as c:
+        cur = c.execute("DELETE FROM cases WHERE id=?", (case_id,))
+        return cur.rowcount > 0
+
 def save_samiksha(report:SamikshaReport) -> int:
     now = datetime.now().isoformat()
     with _conn() as c:
         cur = c.execute("""INSERT INTO samiksha_cases(case_id_court,fir_number,
-            police_station,district,io_name,verdict,judgment_date,
+            police_station,district,area,io_name,verdict,judgment_date,
             draft_mail_hi,draft_mail_en,created_at)
-            VALUES(?,?,?,?,?,?,?,?,?,?)""",
+            VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
             (report.case_id_court, report.fir_number, report.police_station,
-             report.district, report.io_name, report.verdict,
+             report.district, report.area, report.io_name, report.verdict,
              report.judgment_date, report.draft_mail_hi, report.draft_mail_en, now))
         sid = cur.lastrowid
         if report.failures:
@@ -209,6 +251,29 @@ def get_officer_ranking(min_cases:int=3) -> list[dict]:
             FROM cases WHERE io_name IS NOT NULL AND io_name!=''
             GROUP BY io_name HAVING total_cases>=?
             ORDER BY avg_score ASC""", (min_cases,)).fetchall()
+        return [dict(r) for r in rows]
+
+def get_samiksha_station_ranking(limit:int=40) -> list[dict]:
+    """Aggregate Samiksha failure rows by station/district/IO for longitudinal review."""
+    with _conn() as c:
+        rows = c.execute(
+            """
+            SELECT COALESCE(NULLIF(TRIM(sc.police_station),''),'—') AS police_station,
+                   COALESCE(NULLIF(TRIM(sc.district),''),'—') AS district,
+                   COALESCE(NULLIF(TRIM(sc.area),''),'—') AS area,
+                   COALESCE(NULLIF(TRIM(sc.io_name),''),'—') AS io_name,
+                   COUNT(DISTINCT sc.id) AS report_count,
+                   COUNT(sf.id) AS failure_rows,
+                   SUM(CASE WHEN sf.severity='critical' THEN 1 ELSE 0 END) AS critical_failures
+            FROM samiksha_cases sc
+            LEFT JOIN samiksha_failures sf ON sf.samiksha_id = sc.id
+            GROUP BY sc.police_station, sc.district, sc.area, sc.io_name
+            HAVING COUNT(sf.id) > 0
+            ORDER BY failure_rows DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
         return [dict(r) for r in rows]
 
 def reset_db():

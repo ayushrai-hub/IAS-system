@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8"/>
+  <title>IAS — औपचारिक पर्यवेक्षण संदेश</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans Devanagari', 'DejaVu Sans', sans-serif;
+      font-size: 11pt;
+      line-height: 1.55;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+    .letterhead {
+      border-bottom: 3px solid #1e3a5f;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .org { font-weight: 700; font-size: 12pt; color: #1e3a5f; max-width: 72%; }
+    .badge {
+      font-size: 9pt;
+      font-weight: 700;
+      color: #fff;
+      background: #7f1d1d;
+      padding: 6px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+    .meta { font-size: 10pt; color: #334155; margin-bottom: 6px; }
+    .block { margin: 12px 0; }
+    .label { font-weight: 700; color: #0f172a; font-size: 10pt; margin-bottom: 4px; }
+    .subject {
+      font-weight: 700;
+      font-size: 11pt;
+      margin: 14px 0;
+      padding: 8px 10px;
+      background: #f1f5f9;
+      border-left: 4px solid #1e40af;
+    }
+    .intro { text-align: justify; hyphens: auto; }
+    .remarks-box {
+      margin-top: 10px;
+      padding: 10px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 6px;
+      white-space: pre-wrap;
+    }
+    ol.points { margin: 0; padding-left: 22px; }
+    ol.points li { margin-bottom: 12px; }
+    .pt-title { font-weight: 700; }
+    .pt-ai {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 8pt;
+      font-weight: 700;
+      color: #fff;
+      background: #2563eb;
+      padding: 2px 6px;
+      border-radius: 3px;
+      vertical-align: middle;
+    }
+    .pt-reason { margin-top: 4px; color: #1e293b; font-size: 10pt; }
+    .pt-evidence {
+      margin-top: 4px;
+      font-size: 9pt;
+      color: #1e40af;
+      font-style: italic;
+      border-left: 3px solid #93c5fd;
+      padding-left: 8px;
+    }
+    .signature-zone {
+      margin-top: 28px;
+      page-break-inside: avoid;
+    }
+    .sig-img { max-width: 160px; max-height: 56px; object-fit: contain; margin-bottom: 6px; }
+    .sig-name { font-weight: 700; font-size: 11pt; }
+    .sig-desig { font-size: 10pt; color: #475569; }
+    .footer {
+      margin-top: 18px;
+      font-size: 8pt;
+      color: #64748b;
+      text-align: center;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="letterhead">
+    <div class="org">{{ org_label | e }}</div>
+    <div class="badge">पर्यवेक्षण / आंतरिक</div>
+  </header>
+
+  <div class="meta">दिनांक: {{ date_str | e }}</div>
+
+  <div class="block">
+    <div class="label">प्रेषणार्थी (पुलिस इकाई)</div>
+    <div>थाना / इकाई: {{ line_to | e }}</div>
+    {% if dist_line %}<div>जिला / रेंज: {{ dist_line | e }}</div>{% endif %}
+    {% if to_officer %}<div>संबंधित अधिकारी (IO / SHO): {{ to_officer | e }}</div>{% endif %}
+    {% if contact %}<div>संपर्क संदर्भ: {{ contact | e }}</div>{% endif %}
+  </div>
+
+  <div class="subject">{{ subject | e }}</div>
+
+  <div class="block intro">{{ intro | e }}</div>
+
+  {% if remarks %}
+  <div class="block">
+    <div class="label">टिप्पणी (पर्यवेक्षक)</div>
+    <div class="remarks-box">{{ remarks | e }}</div>
+  </div>
+  {% endif %}
+
+  <div class="label" style="margin-top:16px">चिह्नित बिंदु (चयनित)</div>
+  <ol class="points">
+    {% for p in points %}
+    <li>
+      <span class="pt-title">{{ p.idx }}. [SOP-{{ p.sop_n }}] {{ p.title | e }} — {{ p.outcome | e }}</span>
+      {% if p.ai_badge %}<span class="pt-ai">AI द्वितीय समीक्षा</span>{% endif %}
+      {% if p.reason %}<div class="pt-reason">{{ p.reason | e }}</div>{% endif %}
+      {% if p.evidence %}<div class="pt-evidence">साक्ष्य अंश: {{ p.evidence | e }}</div>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+
+  <div class="signature-zone">
+    <div class="label">हस्ताक्षर</div>
+    {% if sig_data_uri %}
+    <img class="sig-img" src="{{ sig_data_uri }}" alt="signature"/>
+    {% endif %}
+    {% if off_name %}<div class="sig-name">{{ off_name | e }}</div>{% endif %}
+    {% if off_desig %}<div class="sig-desig">{{ off_desig | e }}</div>{% endif %}
+  </div>
+
+  <div class="footer">{{ footer_note | e }}</div>
+</body>
+</html>

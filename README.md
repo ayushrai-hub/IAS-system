@@ -4,41 +4,55 @@ An AI-powered audit system for Indian court judgments and police case files, des
 
 ## Features
 
-- **OCR Processing**: Extracts text from PDF documents using PyMuPDF and Mistral AI OCR
+- **OCR Processing**: Extracts text from PDF documents using PyMuPDF and Sarvam Document Intelligence OCR
 - **Judgment Analysis**: Analyzes court judgments for legal compliance and potential issues
 - **SOP Compliance**: Checks against Standard Operating Procedures for police investigations
-- **AI-Powered Insights**: Uses DeepSeek AI for intelligent analysis and recommendations
+- **AI-Powered Insights**: Uses NVIDIA NIM (OpenAI-compatible) for intelligent analysis and recommendations
 - **Bilingual Support**: Hindi and English language support
 - **Audit Trail**: Complete audit history with folder-based storage
+
+## Documentation
+
+Product and engineering references live under **`docs/`**:
+
+| Document | Purpose |
+|----------|---------|
+| [docs/PRD.md](docs/PRD.md) | Product requirements |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design |
+| [docs/FEATURES_AND_WORKFLOW.md](docs/FEATURES_AND_WORKFLOW.md) | Features & user workflows |
+| [docs/API.md](docs/API.md) | HTTP API |
+| [docs/SECURITY.md](docs/SECURITY.md) | Threat model & hardening |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Latency & scale notes |
+| [docs/TESTING.md](docs/TESTING.md) | Test strategy |
+| [docs/IMPLEMENTATION_PHASES.md](docs/IMPLEMENTATION_PHASES.md) | Phased delivery plan |
+| [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) | Operator & developer setup |
+| [docs/POSTGRESQL_MIGRATION.md](docs/POSTGRESQL_MIGRATION.md) | Postgres migration playbook |
 
 ## Project Structure
 
 ```
-IAS system/
-├── main.py              # FastAPI application and API endpoints
-├── ocr.py               # OCR processing with PyMuPDF and Mistral AI
-├── samiksha.py          # Judgment analysis and failure detection
-├── ai_pass.py           # AI-powered analysis pipeline
-├── graph.py             # LangGraph workflow orchestration
-├── report.py            # Report generation and scoring
-├── db.py                # Database operations and logging
-├── models.py            # SQLAlchemy ORM models
-├── config.py            # Configuration and API keys
-├── structure.py         # SOP data structures
-├── sop_engine.py        # SOP matching engine
+IAS-system/
+├── main.py               # Thin shim — exposes ``app`` for ``uvicorn main:app``
+├── ias/                  # Backend application package (pipelines, API, PDF)
+│   ├── main.py           # FastAPI routes + middleware
+│   ├── graph.py          # LangGraph audit pipeline (OCR → SOP → score)
+│   ├── config.py         # Env-backed settings (paths resolve to repo root)
+│   ├── db.py / models.py # Persistence + schemas
+│   ├── ocr.py, preprocess.py, chunker.py
+│   ├── structure.py, sop_engine.py, ai_pass.py, report.py
+│   ├── samiksha.py, judgment_analyzer.py
+│   ├── report_generator.py, html_letter_pdf.py, templates/
+│   └── auth.py, middleware_security.py, rate_limit.py, export_bundle.py, …
+├── scripts/              # Dev helpers (e.g. token generator)
+├── tests/                # Pytest suite
+├── docs/                 # PRD, API, architecture, ops
 ├── frontend/
-│   └── index.html       # Web interface
+│   └── index.html        # Web UI
 ├── sop_db/
-│   └── sop_checks.json  # SOP checks database
-├── storage/             # Runtime storage (gitignored)
-│   ├── audits/
-│   ├── uploads/
-│   ├── ocr_raw/
-│   ├── ocr_clean/
-│   ├── ai_analysis/
-│   ├── sop_matches/
-│   └── reports/
-└── .env                 # Environment variables (gitignored)
+│   └── sop_checks.json   # SOP definitions
+├── storage/              # Runtime data (typically gitignored)
+│   ├── audits/, uploads/, reports/, …
+└── .env                  # Secrets (gitignored)
 ```
 
 ## Setup Instructions
@@ -47,7 +61,7 @@ IAS system/
 
 - Python 3.12+
 - SQLite3
-- API Keys (DeepSeek, Mistral)
+- API Keys (NVIDIA, Sarvam)
 
 ### Installation
 
@@ -91,20 +105,41 @@ Access the web interface at: `http://127.0.0.1:8000`
 ## API Endpoints
 
 - `POST /api/audit` - Upload and audit a PDF file
-- `POST /api/samiksha` - Analyze a court judgment
+- `POST /api/samiksha` - Analyze a court judgment (optional `area` field)
 - `GET /api/cases` - List audit cases
 - `GET /api/cases/{id}` - Get case details
+- `POST /api/reports/audit/{case_id}/official-letter-pdf` - Supervisory memo PDF (selected checks)
 - `GET /api/samiksha` - List samiksha reports
+- `GET /api/ranking/samiksha` - Aggregate Samiksha failures by station/district/IO/area
 - `GET /api/health` - Health check
+
+See [docs/API.md](docs/API.md) for the full contract.
+
+## Automated tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest tests/ -v --tb=short
+```
+
+## Security switches (production)
+
+- **`IAS_REQUIRE_AUTH`** — require `Authorization: Bearer …` for protected routes (see [docs/API.md](docs/API.md)).
+- **`IAS_ADMIN_TOKEN`** — role **admin** (delete endpoints); **`IAS_API_TOKEN`** — supervisor or viewer (`IAS_API_TOKEN_ROLE`).
+- **`IAS_RATE_LIMIT_POST_PER_MINUTE`** — throttle POST `/api/*` per IP (process-local).
+- **`IAS_SCAN_COMMAND`** — optional malware scan after upload.
+
+PostgreSQL scale-out notes: [docs/POSTGRESQL_MIGRATION.md](docs/POSTGRESQL_MIGRATION.md).
+
+**Phase 5 (reports):** branded official letters via Playwright (`IAS_LETTER_PDF_ENGINE`), bulk **`GET /api/export/cases-zip`** (admin token when auth is on). See [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) and [scripts/generate_api_tokens.py](scripts/generate_api_tokens.py).
 
 ## Configuration
 
 Required environment variables in `.env`:
-- `DEEPSEEK_API_KEY` - DeepSeek AI API key
-- `DEEPSEEK_BASE_URL` - DeepSeek API base URL
-- `DEEPSEEK_MODEL` - DeepSeek model name
-- `MISTRAL_API_KEY` - Mistral AI API key
-- `MISTRAL_OCR_MODEL` - Mistral OCR model name
+- `NVIDIA_API_KEY` - NVIDIA NIM API key (`nvapi-...`)
+- `NVIDIA_BASE_URL` - NVIDIA NIM base URL (default `https://integrate.api.nvidia.com/v1`)
+- `NVIDIA_MODEL` - NVIDIA model name (e.g. `meta/llama-3.1-70b-instruct`)
+- `SARVAM_API_SUBSCRIPTION_KEY` - Sarvam subscription key (`sk_...`)
 
 ## Safety & Security
 

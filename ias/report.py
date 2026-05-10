@@ -1,8 +1,8 @@
 """
 report.py — Node 6: scoring, risk, suggestions. No API call.
 """
-from config import W_CRITICAL, W_MAJOR, W_MINOR, PASS, FAIL, CANNOT_VERIFY, INSUFFICIENT
-from models import CheckResult
+from .config import W_CRITICAL, W_MAJOR, W_MINOR, PASS, FAIL, CANNOT_VERIFY, INSUFFICIENT
+from .models import CheckResult
 
 WEIGHT = {"critical":W_CRITICAL, "major":W_MAJOR, "minor":W_MINOR}
 

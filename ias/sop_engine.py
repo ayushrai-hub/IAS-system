@@ -4,10 +4,9 @@ Rule-based SOP checks. No AI. Wide parameters.
 Negative detection. Context window matching.
 """
 import json, re
-from pathlib import Path
-from config import (SOP_JSON, CRIME_GROUP_MAP, KEYWORD_WINDOW,
-                    PASS, FAIL, CANNOT_VERIFY, INSUFFICIENT)
-from models import TaggedSection, CheckResult
+from .config import (SOP_JSON, CRIME_GROUP_MAP, KEYWORD_WINDOW,
+                     PASS, FAIL, CANNOT_VERIFY, INSUFFICIENT)
+from .models import TaggedSection, CheckResult
 
 # Load checks once
 with open(SOP_JSON, encoding="utf-8") as f:

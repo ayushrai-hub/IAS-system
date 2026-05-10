@@ -6,23 +6,24 @@ Both outputs go forward to Node 3.
 import json, re
 from typing import Optional
 from openai import OpenAI
-from config import (DEEPSEEK_API_KEY, DEEPSEEK_BASE_URL, DEEPSEEK_MODEL,
-                    MAX_TEXT_FOR_AI, SECTION_CRIME_MAP, SECTION_TYPES)
-from models import CaseMetadata, TaggedSection
-from db import log_action
+from .config import (LLM_API_KEY, LLM_BASE_URL, LLM_MODEL,
+                     MAX_TEXT_FOR_AI, SECTION_CRIME_MAP, SECTION_TYPES,
+                     SECTION_CONFIDENCE_MIN)
+from .models import CaseMetadata, TaggedSection
+from .db import log_action
 
 _client: Optional[OpenAI] = None
 
 def _get_client():
     global _client
     if _client is None:
-        _client = OpenAI(api_key=DEEPSEEK_API_KEY, base_url=DEEPSEEK_BASE_URL)
+        _client = OpenAI(api_key=LLM_API_KEY, base_url=LLM_BASE_URL)
     return _client
 
 def _call(system:str, user:str) -> str:
     for attempt in range(2):
         try:
-            kwargs = dict(model=DEEPSEEK_MODEL,
+            kwargs = dict(model=LLM_MODEL,
                           messages=[{"role":"system","content":system},
                                     {"role":"user","content":user}],
                           temperature=0.0, max_tokens=2000)
@@ -117,7 +118,7 @@ def extract_structure(clean_text:str) -> dict:
     data = _parse(raw)
 
     if not data:
-        log_action("structure","WARN","Empty response from DeepSeek")
+        log_action("structure","WARN","Empty response from LLM")
         return {"metadata": CaseMetadata(), "sections": [], "crime_type": "unknown"}
 
     # Build metadata
@@ -149,7 +150,6 @@ def extract_structure(clean_text:str) -> dict:
 
     # Build tagged sections
     sections: list[TaggedSection] = []
-    from config import SECTION_CONFIDENCE_MIN
     for s in data.get("sections", []):
         stype = s.get("section_type","general")
         if stype not in SECTION_TYPES: stype = "general"

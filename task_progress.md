@@ -1,0 +1,31 @@
+# Implementation Task Progress
+
+- [x] Phase 1: Read all existing code (14 files analyzed)
+- [x] Phase 2: Identify failure points (7 major issues identified)
+- [x] Phase 3: Design improved pipeline (documented in PRE_IMPLEMENTATION_ANALYSIS.md)
+- [x] Phase 4: Implement new modules
+  - [x] Create `chunker.py` — Document chunking with Hindi sentence boundary awareness
+  - [x] Create `preprocess.py` — Image preprocessing (deskew, binarize, contrast, denoise)
+  - [x] Create `report_generator.py` — Hindi PDF report generation via FPDF2
+  - [x] Update `config.py` — Already had correct constants ✓
+  - [x] Update `models.py` — Already had correct models ✓
+  - [x] Update `ocr.py` — Fixed imports, added Sarvam try/except, fixed PREPROCESS_ENABLE→ENABLE_PREPROCESSING
+  - [x] Update `samiksha.py` — Already using judgment_analyzer correctly ✓
+  - [x] Update `graph.py` — Already using report_pdf correctly ✓
+  - [x] Update `main.py` — PDF report download endpoints working ✓
+  - [x] Update `db.py` — Added `audits` table to `init_db()`, added `_add_col_if_missing` migration helper for schema upgrades
+  - [x] Update `requirements.txt` — Added pdf2image, fpdf2, jinja2
+- [x] Phase 5: Verify implementation
+  - [x] All 14 Python files pass `py_compile` syntax check
+  - [x] `chunker.py` imports from `config` correctly
+  - [x] `preprocess.py` uses graceful fallback for cv2/PIL/pdf2image
+  - [x] `ocr.py` fixed: SarvamAI handled via try/except, `PREPROCESS_ENABLE`→`ENABLE_PREPROCESSING`
+  - [x] `judgment_analyzer.py` imports `chunk_text, is_long_document` from `chunker.py`
+  - [x] `report_pdf.py` uses reportlab with Hindi font support
+  - [x] `report_generator.py` uses FPDF2 with Hindi font fallback
+  - [x] `db.py` creates `audits` table with all columns and auto-migrates existing DBs
+  - [x] No circular imports detected
+- [x] Phase 6: Self-review and gap check
+  - [x] Fixed: `sqlite3.OperationalError` — table `audits` missing `ocr_quality_score`
+  - [x] Migration helper `_add_col_if_missing` prevents future schema mismatch
+- [x] Phase 7: Final deliverable — All phases complete

@@ -1,8 +1,8 @@
 from typing import Optional, Literal
 from datetime import datetime
 from pydantic import BaseModel, Field
-from sqlalchemy import Column, Integer, String, DateTime, Boolean
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy import Column, Integer, String, DateTime, Boolean, Float
+from sqlalchemy.orm import declarative_base
 
 Base = declarative_base()
 
@@ -10,24 +10,37 @@ class Audit(Base):
     __tablename__ = "audits"
 
     id = Column(Integer, primary_key=True, index=True)
-
     original_filename = Column(String)
     stored_filename = Column(String)
-
     audit_folder = Column(String)
-
     upload_time = Column(DateTime, default=datetime.utcnow)
-
     status = Column(String, default="processing")
-
     ocr_quality = Column(String, default="unknown")
+    ocr_quality_score = Column(Float, default=0.0)
     ocr_warning = Column(String, nullable=True)
     partial_analysis = Column(Boolean, default=False)
+    is_scanned = Column(Boolean, default=False)
+    extracted_text_length = Column(Integer, default=0)
 
 Outcome  = Literal["PASS","FAIL","CANNOT_VERIFY","INSUFFICIENT_DATA"]
 Phase    = Literal["fir","chargesheet","both"]
 Severity = Literal["critical","major","minor"]
 SectionStatus = Literal["OK","WEAK","MISSING"]
+OCRQualityTier = Literal["good","moderate","poor","critical"]
+
+class OCRQualityMetrics(BaseModel):
+    """Multi-dimensional OCR quality assessment."""
+    overall_score: float = 0.0  # 0.0 - 1.0
+    tier: OCRQualityTier = "critical"
+    char_count: int = 0
+    hindi_char_ratio: float = 0.0
+    garbage_pattern_density: float = 0.0
+    word_recognition_rate: float = 0.0  # estimated
+    non_alpha_ratio: float = 0.0
+    whitespace_ratio: float = 0.0
+    has_handwritten_content: bool = False
+    handwriting_confidence: float = 0.0
+    reasons: list[str] = Field(default_factory=list)
 
 class CaseMetadata(BaseModel):
     fir_number:           Optional[str] = None
@@ -54,6 +67,7 @@ class TaggedSection(BaseModel):
     text:         str
     confidence:   float = 1.0
     status:       SectionStatus = "OK"
+    source_chunk: int = 0  # which chunk this came from
 
 class CheckResult(BaseModel):
     check_id:         str
@@ -77,6 +91,28 @@ class SamikshaFailure(BaseModel):
     title_en:         str
     description_hi:   str
     court_statement:  Optional[str] = None
+    ai_confirmed:     bool          = False
+    ai_confidence:    float         = 0.0
+    mapped_sop_ids:   list[str]     = Field(default_factory=list)  # SOP check IDs mapped
+
+class SamikshaReport(BaseModel):
+    samiksha_id:           Optional[int] = None
+    case_id_court:         Optional[str] = None
+    fir_number:            Optional[str] = None
+    police_station:        Optional[str] = None
+    district:              Optional[str] = None
+    area:                  Optional[str] = None
+    io_name:               Optional[str] = None
+    verdict:               str           = "acquittal"
+    judgment_date:         Optional[str] = None
+    failures:              list[SamikshaFailure] = Field(default_factory=list)
+    failures_count:        int           = 0
+    draft_mail_hi:         Optional[str] = None
+    draft_mail_en:         Optional[str] = None
+    generated_at:          datetime      = Field(default_factory=datetime.now)
+    ocr_quality_metrics:   Optional[dict] = None
+    confidence_score:      float         = 0.0
+    sop_failure_mapping:   list[dict]    = Field(default_factory=list)
 
 class AuditReport(BaseModel):
     case_id:               int
@@ -99,20 +135,6 @@ class AuditReport(BaseModel):
     generated_at:          datetime   = Field(default_factory=datetime.now)
     lang:                  str        = "hi"
 
-class SamikshaReport(BaseModel):
-    samiksha_id:      int
-    case_id_court:    Optional[str] = None
-    fir_number:       Optional[str] = None
-    police_station:   Optional[str] = None
-    district:         Optional[str] = None
-    io_name:          Optional[str] = None
-    verdict:          str           = "acquittal"
-    judgment_date:    Optional[str] = None
-    failures:         list[SamikshaFailure]
-    draft_mail_hi:    Optional[str] = None
-    draft_mail_en:    Optional[str] = None
-    generated_at:     datetime      = Field(default_factory=datetime.now)
-
 class GraphState(BaseModel):
     file_path:        str
     original_filename: str = "document.pdf"
@@ -124,6 +146,8 @@ class GraphState(BaseModel):
     clean_text:      Optional[str] = None
     ocr_used:        bool = False
     ocr_quality_ok:  bool = True
+    ocr_quality_metrics: Optional[OCRQualityMetrics] = None
+    chunks:          list[str] = Field(default_factory=list)
     sections:        list[TaggedSection] = Field(default_factory=list)
     section_flags:   dict = Field(default_factory=dict)
     metadata:        Optional[CaseMetadata] = None

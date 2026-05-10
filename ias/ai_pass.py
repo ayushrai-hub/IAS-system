@@ -7,16 +7,16 @@ import json, time
 from pathlib import Path
 from typing import Optional
 from openai import OpenAI
-from config import DEEPSEEK_API_KEY, DEEPSEEK_BASE_URL, DEEPSEEK_MODEL, MAX_TEXT_FOR_AI
-from models import CheckResult, TaggedSection
-from db import log_action
+from .config import LLM_API_KEY, LLM_BASE_URL, LLM_MODEL, MAX_TEXT_FOR_AI
+from .models import CheckResult, TaggedSection
+from .db import log_action
 
 _client: Optional[OpenAI] = None
 
 def _get_client():
     global _client
     if _client is None:
-        _client = OpenAI(api_key=DEEPSEEK_API_KEY, base_url=DEEPSEEK_BASE_URL)
+        _client = OpenAI(api_key=LLM_API_KEY, base_url=LLM_BASE_URL)
     return _client
 
 def _case_text(sections:list[TaggedSection]) -> str:
@@ -34,7 +34,7 @@ def _call_batch(prompt:str) -> str:
     for attempt in range(2):
         try:
             kwargs = dict(
-                model=DEEPSEEK_MODEL,
+                model=LLM_MODEL,
                 messages=[
                     {"role":"system","content":(
                         "आप एक वरिष्ठ पुलिस अनुपालन समीक्षक हैं। "

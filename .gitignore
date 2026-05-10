@@ -81,3 +81,9 @@ dmypy.json
 
 # Cython debug symbols
 cython_debug/
+
+# Node (e.g. hindi_report npm deps)
+node_modules/
+
+# OpenMemory - IDE/Assistant specific rules
+.cursor/rules/openmemory.mdc

@@ -4,28 +4,37 @@ Nodes return dicts. State merges automatically.
 """
 from datetime import datetime
 from langgraph.graph import StateGraph, END
-from config import OCR_CONFIDENCE_MIN
-from models import GraphState, CaseMetadata, AuditReport, TaggedSection
-from db import save_case, save_results, update_case_score, log_action
-import ocr, structure, sop_engine, ai_pass, report
+from .config import OCR_CONFIDENCE_MIN
+from .models import GraphState, CaseMetadata, AuditReport, TaggedSection
+from .db import save_case, save_results, update_case_score, log_action
+from . import ocr, structure, sop_engine, ai_pass, report
+from .report_pdf import generate_audit_pdf
 
 def node_ocr(state:GraphState) -> dict:
-    result = ocr.run_ocr(state.file_path, original_filename=state.original_filename)
+    result = ocr.run_ocr(state.file_path, original_filename=state.original_filename, audit_folder=state.audit_folder)
+    quality_metrics = result.get("quality_metrics")
+    if quality_metrics and isinstance(quality_metrics, dict):
+        from .models import OCRQualityMetrics
+        quality_metrics_obj = OCRQualityMetrics(**quality_metrics)
+    else:
+        quality_metrics_obj = None
+    
     return {
-        "raw_text":      result["raw_text"],
-        "clean_text":    result["clean_text"],
-        "ocr_used":      result["ocr_used"],
-        "ocr_quality_ok":result["quality_ok"],
-        "file_hash":     result["file_hash"],
-        "stored_name":   result.get("stored_name", ""),
-        "errors": state.errors + ([] if result["quality_ok"] else
-                  [f"OCR quality: {result['quality_reason']}"]),
+        "raw_text":          result["raw_text"],
+        "clean_text":        result["clean_text"],
+        "ocr_used":          result["ocr_used"],
+        "ocr_quality_ok":    result.get("quality_ok", False),
+        "ocr_quality_metrics": quality_metrics_obj,
+        "file_hash":         result["file_hash"],
+        "stored_name":       result.get("stored_name", ""),
+        "errors": state.errors + ([] if result.get("quality_ok", False) else
+                  [f"OCR quality: {result.get('quality_reason', 'unknown')}"]),
     }
 
 def node_structure(state:GraphState) -> dict:
     if not state.clean_text or len(state.clean_text) < 30:
         # Text too short - create minimal metadata and continue
-        from models import CaseMetadata
+        from .models import CaseMetadata
         return {"metadata": CaseMetadata(phase=state.phase, crime_type="unknown"),
                 "sections": [TaggedSection(section_type="general", text=state.clean_text or "")],
                 "section_flags": {}}
@@ -33,7 +42,7 @@ def node_structure(state:GraphState) -> dict:
         result = structure.extract_structure(state.clean_text)
     except Exception as e:
         log_action("structure","ERROR",str(e))
-        from models import CaseMetadata
+        from .models import CaseMetadata
         return {"metadata": CaseMetadata(phase=state.phase, crime_type="unknown"),
                 "sections": [TaggedSection(section_type="general", text=state.clean_text[:4000])],
                 "section_flags": {}}
@@ -138,6 +147,19 @@ def node_score(state:GraphState) -> dict:
         with open(report_path, "w", encoding="utf-8") as f:
             json.dump(report_data, f, ensure_ascii=False, indent=2)
         log_action("report","INFO",f"Report saved to {report_path}")
+
+    # Generate PDF report
+    try:
+        if state.audit_folder:
+            report_data = final.model_dump(mode="json")
+            pdf_path = generate_audit_pdf(
+                report_data,
+                filename=f"audit_report_case_{case_id}.pdf"
+            )
+            if pdf_path:
+                log_action("report", "INFO", f"PDF report: {pdf_path}")
+    except Exception as e:
+        log_action("report", "ERROR", f"PDF generation: {e}")
 
     return {"final_report": final}
 
